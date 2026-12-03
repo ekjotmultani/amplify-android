@@ -1,0 +1,24 @@
+{
+  "description": "Amplify and plugin types replaced by engine types in aws-auth-cognito-engine, with the PR that replaces each. EngineBridge in the plugin maps each engine type back.",
+  "entries": [
+    { "from": "com.amplifyframework.auth.exceptions.UnknownException", "to": "EngineException.Unknown", "pr": "7" },
+    { "from": "com.amplifyframework.auth.exceptions.ServiceException", "to": "EngineException.Service(Generic)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.service.CodeValidationException", "to": "EngineException.Service(CodeValidation)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.service.ParseTokenException", "to": "EngineException.Service(ParseToken)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.service.InvalidGrantException", "to": "EngineException.Service(InvalidGrant)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.service.InvalidParameterException", "to": "EngineException.Service(InvalidParameter)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.exceptions.InvalidStateException", "to": "EngineException.InvalidState", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.exceptions.SignedOutException", "to": "EngineException.SignedOut", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.exceptions.SessionExpiredException", "to": "EngineException.SessionExpired", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.exceptions.NotAuthorizedException", "to": "EngineException.NotAuthorized", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.exceptions.ConfigurationException", "to": "EngineException.Configuration(Generic)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException", "to": "EngineException.Configuration(InvalidUserPool)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.configuration.InvalidOauthConfigurationException", "to": "EngineException.Configuration(InvalidOauth)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.service.UserCancelledException", "to": "EngineException.UserCancelled", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnCredentialAlreadyExistsException", "to": "EngineException.WebAuthn(CredentialAlreadyExists)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnFailedException", "to": "EngineException.WebAuthn(Failed)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnNotSupportedException", "to": "EngineException.WebAuthn(NotSupported)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnRpMismatchException", "to": "EngineException.WebAuthn(RpMismatch)", "pr": "8a" },
+    { "from": "com.amplifyframework.auth.exceptions.ValidationException", "to": "EngineException.Validation", "pr": "8a" }
+  ]
+}

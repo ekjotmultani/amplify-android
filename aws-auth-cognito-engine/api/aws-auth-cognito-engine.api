@@ -6,9 +6,53 @@ public final class com/amplifyframework/auth/cognito/engine/BuildConfig {
 	public fun <init> ()V
 }
 
+public final class com/amplifyframework/auth/cognito/engine/EngineException$Configuration : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Lcom/amplifyframework/auth/cognito/engine/EngineException$ConfigurationKind;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/amplifyframework/auth/cognito/engine/EngineException$ConfigurationKind;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Lcom/amplifyframework/auth/cognito/engine/EngineException$ConfigurationKind;
+}
+
+public final class com/amplifyframework/auth/cognito/engine/EngineException$InvalidState : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/amplifyframework/auth/cognito/engine/EngineException$NotAuthorized : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/amplifyframework/auth/cognito/engine/EngineException$Service : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Lcom/amplifyframework/auth/cognito/engine/EngineException$ServiceKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Lcom/amplifyframework/auth/cognito/engine/EngineException$ServiceKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Lcom/amplifyframework/auth/cognito/engine/EngineException$ServiceKind;
+}
+
+public final class com/amplifyframework/auth/cognito/engine/EngineException$SessionExpired : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/amplifyframework/auth/cognito/engine/EngineException$SignedOut : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> ()V
+}
+
 public final class com/amplifyframework/auth/cognito/engine/EngineException$Unknown : com/amplifyframework/auth/cognito/engine/EngineException {
 	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/amplifyframework/auth/cognito/engine/EngineException$UserCancelled : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/amplifyframework/auth/cognito/engine/EngineException$Validation : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/amplifyframework/auth/cognito/engine/EngineException$WebAuthn : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Lcom/amplifyframework/auth/cognito/engine/EngineException$WebAuthnKind;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Lcom/amplifyframework/auth/cognito/engine/EngineException$WebAuthnKind;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Lcom/amplifyframework/auth/cognito/engine/EngineException$WebAuthnKind;
 }
 
 public final class com/amplifyframework/statemachine/Action$Companion {

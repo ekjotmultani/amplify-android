@@ -18,16 +18,14 @@ package com.amplifyframework.statemachine
 import com.amplifyframework.annotations.InternalAmplifyApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withContext
 
 /**
@@ -65,8 +63,8 @@ open class StateMachine<StateType : State, EnvironmentType : Environment>(
     val state = _state.asSharedFlow()
 
     // Manage consistency of internal state machine state and limits invocation of listeners to a minimum of one at a time.
-    @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
-    private val stateMachineContext = SupervisorJob() + newSingleThreadContext("StateMachineContext")
+    // A view of the shared Default pool that runs one task at a time, so no thread is owned by this machine.
+    private val stateMachineContext = SupervisorJob() + Dispatchers.Default.limitedParallelism(1)
     private val stateMachineScope = CoroutineScope(stateMachineContext)
 
     /**
@@ -76,6 +74,13 @@ open class StateMachine<StateType : State, EnvironmentType : Environment>(
 
     private fun setCurrentState(newState: StateType) {
         _state.tryEmit(newState)
+    }
+
+    /**
+     * Stop processing events. Events sent after this are dropped.
+     */
+    fun close() {
+        stateMachineScope.cancel()
     }
 
     /**

@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ * Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License").
  * You may not use this file except in compliance with the License.
@@ -15,197 +15,114 @@
 
 package com.amplifyframework.auth.cognito
 
-import com.amplifyframework.auth.exceptions.InvalidStateException
+import com.amplifyframework.auth.cognito.data.AWSCognitoAuthCredentialStore
+import com.amplifyframework.auth.cognito.data.AWSCognitoLegacyCredentialStore
 import com.amplifyframework.logging.Logger
 import com.amplifyframework.statemachine.codegen.data.AmplifyCredential
 import com.amplifyframework.statemachine.codegen.data.CredentialType
+import com.amplifyframework.statemachine.codegen.data.DeviceMetadata
 import com.amplifyframework.statemachine.codegen.errors.CredentialStoreError
-import com.amplifyframework.statemachine.codegen.events.CredentialStoreEvent
-import com.amplifyframework.statemachine.codegen.states.CredentialStoreState
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
-import io.mockk.slot
 import io.mockk.verify
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.launch
+import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Before
+import kotlinx.coroutines.withContext
 import org.junit.Test
 
-internal class CredentialStoreClientTest {
+class CredentialStoreClientTest {
 
-    private val stateFlow = MutableSharedFlow<CredentialStoreState>(replay = 1)
-    private val stateMachine: CredentialStoreStateMachine = mockk {
-        every { state } returns stateFlow
-        justRun { send(any()) }
-    }
     private val logger: Logger = mockk(relaxed = true)
-    private lateinit var client: CredentialStoreClient
 
-    @Before
-    fun setup() {
-        client = CredentialStoreClient(stateMachine, logger)
+    // A unique namespace per test, because migration state is process-wide.
+    private val store: AWSCognitoAuthCredentialStore = mockk(relaxed = true) {
+        every { namespace } returns "amplify.${UUID.randomUUID()}"
+    }
+    private val legacyStore: AWSCognitoLegacyCredentialStore = mockk(relaxed = true) {
+        every { retrieveCredential() } returns AmplifyCredential.Empty
+        every { retrieveDeviceMetadataUsernameList() } returns emptyList()
+        every { retrieveASFDevice() } returns AmplifyCredential.ASFDevice(null)
     }
 
-    private suspend fun emitStateSequence(vararg states: CredentialStoreState) {
-        for (state in states) {
-            stateFlow.emit(state)
-        }
+    private fun TestScope.client() =
+        CredentialStoreClient(store, legacyStore, logger, StandardTestDispatcher(testScheduler))
+
+    @Test
+    fun `each call returns its own result`() = runTest {
+        val credential = AmplifyCredential.ASFDevice("asf")
+        every { store.retrieveASFDevice() } returns credential
+        every { store.retrieveCredential() } returns AmplifyCredential.Empty
+
+        val client = client()
+        val asf = async { client.loadCredentials(CredentialType.ASF) }
+        val session = async { client.loadCredentials(CredentialType.Amplify) }
+
+        asf.await() shouldBe credential
+        session.await() shouldBe AmplifyCredential.Empty
     }
 
     @Test
-    fun `loadCredentials returns credentials on success`() = runTest {
-        val expectedCredential = AmplifyCredential.Empty
-        val credentialType = CredentialType.Amplify
+    fun `legacy migration runs once per namespace across clients`() = runTest {
+        client().loadCredentials(CredentialType.Amplify)
+        client().storeCredentials(CredentialType.Amplify, AmplifyCredential.Empty)
 
-        // Emit initial state so the flow has a replay value
-        stateFlow.emit(CredentialStoreState.NotConfigured())
-
-        launch {
-            emitStateSequence(
-                CredentialStoreState.LoadingStoredCredentials(),
-                CredentialStoreState.Success(expectedCredential),
-                CredentialStoreState.Idle()
-            )
-        }
-
-        val result = client.loadCredentials(credentialType)
-
-        result shouldBe expectedCredential
-        val eventSlot = slot<CredentialStoreEvent>()
-        verify { stateMachine.send(capture(eventSlot)) }
-        eventSlot.captured.eventType.shouldBeInstanceOf<CredentialStoreEvent.EventType.LoadCredentialStore>()
+        verify(exactly = 1) { legacyStore.retrieveCredential() }
     }
 
     @Test
-    fun `storeCredentials sends store event and completes on success`() = runTest {
-        val credential = AmplifyCredential.Empty
-        val credentialType = CredentialType.Amplify
+    fun `store failures reach the caller as CredentialStoreError`() = runTest {
+        every { store.retrieveCredential() } throws IllegalStateException("keystore unavailable")
 
-        stateFlow.emit(CredentialStoreState.Idle())
+        val error = shouldThrow<CredentialStoreError> { client().loadCredentials(CredentialType.Amplify) }
 
-        launch {
-            emitStateSequence(
-                CredentialStoreState.StoringCredentials(),
-                CredentialStoreState.Success(credential),
-                CredentialStoreState.Idle()
-            )
-        }
-
-        client.storeCredentials(credentialType, credential)
-
-        val eventSlot = slot<CredentialStoreEvent>()
-        verify { stateMachine.send(capture(eventSlot)) }
-        eventSlot.captured.eventType.shouldBeInstanceOf<CredentialStoreEvent.EventType.StoreCredentials>()
+        error.cause.shouldBeInstanceOf<IllegalStateException>()
+        error.message shouldBe "keystore unavailable"
     }
 
     @Test
-    fun `clearCredentials sends clear event and completes on success`() = runTest {
-        val credentialType = CredentialType.Amplify
+    fun `device metadata is only stored when absent`() = runTest {
+        val metadata = DeviceMetadata.Metadata("key", "group")
+        every { store.retrieveDeviceMetadata("user") } returnsMany listOf(DeviceMetadata.Empty, metadata)
+        justRun { store.saveDeviceMetadata(any(), any()) }
 
-        stateFlow.emit(CredentialStoreState.Idle())
+        val client = client()
+        client.storeDeviceMetadataIfAbsent("user", metadata) shouldBe true
+        client.storeDeviceMetadataIfAbsent("user", metadata) shouldBe false
 
-        launch {
-            emitStateSequence(
-                CredentialStoreState.ClearingCredentials(),
-                CredentialStoreState.Success(AmplifyCredential.Empty),
-                CredentialStoreState.Idle()
-            )
-        }
-
-        client.clearCredentials(credentialType)
-
-        val eventSlot = slot<CredentialStoreEvent>()
-        verify { stateMachine.send(capture(eventSlot)) }
-        eventSlot.captured.eventType.shouldBeInstanceOf<CredentialStoreEvent.EventType.ClearCredentialStore>()
+        verify(exactly = 1) { store.saveDeviceMetadata("user", metadata) }
     }
 
     @Test
-    fun `loadCredentials throws on state machine error`() = runTest {
-        val error = CredentialStoreError("test error")
-        val credentialType = CredentialType.Amplify
+    fun `different keys do not wait on each other and the lock map is empty afterwards`() = runTest {
+        val sessionStarted = CountDownLatch(1)
+        val releaseSession = CountDownLatch(1)
+        every { store.retrieveCredential() } answers {
+            sessionStarted.countDown()
+            releaseSession.await(3, TimeUnit.SECONDS)
+            AmplifyCredential.Empty
+        }
+        every { store.retrieveASFDevice() } returns AmplifyCredential.ASFDevice("asf")
+        val client = CredentialStoreClient(store, legacyStore, logger, Dispatchers.IO)
 
-        stateFlow.emit(CredentialStoreState.NotConfigured())
-
-        launch {
-            emitStateSequence(
-                CredentialStoreState.LoadingStoredCredentials(),
-                CredentialStoreState.Error(error),
-                CredentialStoreState.Idle()
-            )
+        withContext(Dispatchers.IO) {
+            val session = async { client.loadCredentials(CredentialType.Amplify) }
+            sessionStarted.await(3, TimeUnit.SECONDS) shouldBe true
+            // The session key is held; the ASF key is not, so this completes before the session read is released.
+            client.loadCredentials(CredentialType.ASF) shouldBe AmplifyCredential.ASFDevice("asf")
+            releaseSession.countDown()
+            session.await()
         }
 
-        val thrown = shouldThrow<CredentialStoreError> {
-            client.loadCredentials(credentialType)
-        }
-        thrown.message shouldBe "test error"
-    }
-
-    @Test
-    fun `loadCredentials throws InvalidStateException when no result before idle`() = runTest {
-        val credentialType = CredentialType.Amplify
-
-        stateFlow.emit(CredentialStoreState.NotConfigured())
-
-        launch {
-            // Go straight to Idle without Success or Error
-            stateFlow.emit(CredentialStoreState.Idle())
-        }
-
-        shouldThrow<InvalidStateException> {
-            client.loadCredentials(credentialType)
-        }
-    }
-
-    @Test
-    fun `loadCredentials with device credential type sends correct event`() = runTest {
-        val expectedCredential = AmplifyCredential.Empty
-        val credentialType = CredentialType.Device("testUser")
-
-        stateFlow.emit(CredentialStoreState.Idle())
-
-        launch {
-            emitStateSequence(
-                CredentialStoreState.LoadingStoredCredentials(),
-                CredentialStoreState.Success(expectedCredential),
-                CredentialStoreState.Idle()
-            )
-        }
-
-        val result = client.loadCredentials(credentialType)
-
-        result shouldBe expectedCredential
-        val eventSlot = slot<CredentialStoreEvent>()
-        verify { stateMachine.send(capture(eventSlot)) }
-        val eventType = eventSlot.captured.eventType
-        eventType.shouldBeInstanceOf<CredentialStoreEvent.EventType.LoadCredentialStore>()
-        eventType.credentialType shouldBe CredentialType.Device("testUser")
-    }
-
-    @Test
-    fun `error result is captured only once when multiple errors emitted`() = runTest {
-        val firstError = CredentialStoreError("first error")
-        val secondError = CredentialStoreError("second error")
-        val credentialType = CredentialType.Amplify
-
-        stateFlow.emit(CredentialStoreState.NotConfigured())
-
-        launch {
-            emitStateSequence(
-                CredentialStoreState.Error(firstError),
-                CredentialStoreState.Error(secondError),
-                CredentialStoreState.Idle()
-            )
-        }
-
-        val thrown = shouldThrow<CredentialStoreError> {
-            client.loadCredentials(credentialType)
-        }
-        // The first error should be captured (result ?: prevents overwrite)
-        thrown.message shouldBe "first error"
+        CredentialStoreClient.keyLocks.size shouldBe 0
     }
 }

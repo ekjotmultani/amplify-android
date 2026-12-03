@@ -31,7 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class CredentialStoreStateMachineInstrumentationTest : DeviceFarmTestBase() {
+class CredentialStoreMigrationInstrumentationTest : DeviceFarmTestBase() {
     private val context = InstrumentationRegistry.getInstrumentation().context
     private val credentialStoreUtil = CredentialStoreUtil()
 

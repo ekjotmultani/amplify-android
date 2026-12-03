@@ -79,18 +79,20 @@ internal class AWSCognitoAuthCredentialStore(
     override fun deleteASFDevice() = keyValue.remove(generateKey(KEY_ASF_DEVICE))
     //endregion
 
-    private fun generateKey(keySuffix: String): String {
-        var prefix = "amplify"
-
-        authConfiguration.userPool?.let {
-            prefix += ".${it.poolId}"
+    // The pool namespace, amplify.<userPoolId>.<identityPoolId>, that prefixes every key this store writes.
+    val namespace: String
+        get() {
+            var prefix = "amplify"
+            authConfiguration.userPool?.let {
+                prefix += ".${it.poolId}"
+            }
+            authConfiguration.identityPool?.let {
+                prefix += ".${it.poolId}"
+            }
+            return prefix
         }
-        authConfiguration.identityPool?.let {
-            prefix += ".${it.poolId}"
-        }
 
-        return prefix.plus(".$keySuffix")
-    }
+    private fun generateKey(keySuffix: String): String = namespace.plus(".$keySuffix")
 
     //region Deserialization
     private fun deserializeCredential(encodedCredential: String?): AmplifyCredential = try {

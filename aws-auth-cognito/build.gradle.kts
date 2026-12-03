@@ -32,6 +32,7 @@ dependencies {
     api(project(":core"))
     api(project(":aws-core"))
     api(project(":foundation"))
+    api(project(":aws-auth-cognito-engine"))
     implementation(project(":aws-auth-plugins-core"))
     implementation(libs.kotlin.coroutines)
     implementation(libs.kotlin.serializationJson)
@@ -72,4 +73,14 @@ dependencies {
     androidTestImplementation(project(":aws-api"))
     androidTestImplementation(project(":aws-api-appsync"))
     androidTestImplementation(project(":testutils"))
+}
+
+// The plugin and the engine are released together. A request for a different engine version fails resolution
+// instead of failing at run time.
+dependencies {
+    constraints {
+        api("${property("POM_GROUP")}:aws-auth-cognito-engine") {
+            version { strictly(property("VERSION_NAME").toString()) }
+        }
+    }
 }

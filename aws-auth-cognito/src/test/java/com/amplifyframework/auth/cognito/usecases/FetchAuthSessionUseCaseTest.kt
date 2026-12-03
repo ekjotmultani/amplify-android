@@ -18,8 +18,9 @@ package com.amplifyframework.auth.cognito.usecases
 import com.amplifyframework.auth.AuthChannelEventName
 import com.amplifyframework.auth.cognito.AWSCognitoAuthSession
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.CognitoAuthEngine
+import com.amplifyframework.auth.cognito.engine.isValid
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidAccountTypeException
-import com.amplifyframework.auth.cognito.isValid
 import com.amplifyframework.auth.cognito.testUtil.authState
 import com.amplifyframework.auth.exceptions.ConfigurationException
 import com.amplifyframework.auth.exceptions.InvalidStateException
@@ -96,19 +97,19 @@ class FetchAuthSessionUseCaseTest {
     private val emitter: AuthHubEventEmitter = mockk(relaxed = true)
 
     private val useCase = FetchAuthSessionUseCase(
-        stateMachine = stateMachine,
+        engine = CognitoAuthEngine(stateMachine),
         emitter = emitter
     )
 
     @Before
     fun setUp() {
-        mockkStatic("com.amplifyframework.auth.cognito.AWSCognitoAuthSessionKt")
+        mockkStatic("com.amplifyframework.auth.cognito.engine.CredentialValidityKt")
         every { any<AmplifyCredential>().isValid() } returns true
     }
 
     @After
     fun tearDown() {
-        unmockkStatic("com.amplifyframework.auth.cognito.AWSCognitoAuthSessionKt")
+        unmockkStatic("com.amplifyframework.auth.cognito.engine.CredentialValidityKt")
     }
 
     @Test

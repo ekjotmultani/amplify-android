@@ -17,31 +17,7 @@ package com.amplifyframework.auth.cognito.util
 
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
-import com.amplifyframework.auth.cognito.engine.helpers.UserPoolSignInHelper
-import com.amplifyframework.statemachine.StateMachineEvent
 import com.amplifyframework.statemachine.codegen.states.AuthenticationState
-import com.amplifyframework.statemachine.codegen.states.AuthorizationState
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onSubscription
-
-internal suspend fun AuthStateMachine.sendEventAndGetSignInResult(event: StateMachineEvent) = state
-    .onSubscription { send(event) }
-    .drop(1) // Ignore current state
-    .mapNotNull { authState ->
-        val authNState = authState.authNState
-        val authZState = authState.authZState
-        when {
-            authNState is AuthenticationState.Error -> throw authNState.exception
-            authNState is AuthenticationState.SigningIn -> UserPoolSignInHelper.checkNextStep(
-                signInState = authNState.signInState
-            )
-            authNState is AuthenticationState.SignedIn &&
-                authZState is AuthorizationState.SessionEstablished -> UserPoolSignInHelper.signedInResult()
-            else -> null
-        }
-    }.first()
 
 // Throws InvalidUserPoolConfigurationException if the authentication state is NotConfigured
 internal suspend fun AuthStateMachine.throwIfNotConfigured() {

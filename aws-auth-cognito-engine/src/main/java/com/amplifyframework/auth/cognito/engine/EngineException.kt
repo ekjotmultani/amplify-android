@@ -57,6 +57,11 @@ sealed class EngineException(
     class InvalidState(message: String) : EngineException(message)
 
     /**
+     * Replaces SignedInException, which sign-in threw when a user was already signed in.
+     */
+    class AlreadySignedIn : EngineException("There is already a user signed in.")
+
+    /**
      * Replaces SignedOutException.
      */
     class SignedOut : EngineException("You are currently signed out.")

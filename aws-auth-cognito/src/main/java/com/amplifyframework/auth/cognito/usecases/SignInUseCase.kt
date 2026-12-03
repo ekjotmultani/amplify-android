@@ -16,29 +16,18 @@
 package com.amplifyframework.auth.cognito.usecases
 
 import com.amplifyframework.auth.AuthChannelEventName
-import com.amplifyframework.auth.AuthFactorType
 import com.amplifyframework.auth.cognito.AuthConfiguration
-import com.amplifyframework.auth.cognito.engine.AuthStateMachine
-import com.amplifyframework.auth.cognito.engine.EngineAuthFlowType
-import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
-import com.amplifyframework.auth.cognito.exceptions.invalidstate.SignedInException
+import com.amplifyframework.auth.cognito.engine.CognitoAuthEngine
+import com.amplifyframework.auth.cognito.engine.EngineBridge
+import com.amplifyframework.auth.cognito.engine.EngineException
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthSignInOptions
-import com.amplifyframework.auth.cognito.options.AuthFlowType
 import com.amplifyframework.auth.cognito.toAuthException
-import com.amplifyframework.auth.cognito.util.sendEventAndGetSignInResult
-import com.amplifyframework.auth.exceptions.InvalidStateException
 import com.amplifyframework.auth.options.AuthSignInOptions
 import com.amplifyframework.auth.plugins.core.AuthHubEventEmitter
 import com.amplifyframework.auth.result.AuthSignInResult
-import com.amplifyframework.statemachine.codegen.data.SignInData
-import com.amplifyframework.statemachine.codegen.events.AuthenticationEvent
-import com.amplifyframework.statemachine.codegen.states.AuthState
-import com.amplifyframework.statemachine.codegen.states.AuthenticationState
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.mapNotNull
 
 internal class SignInUseCase(
-    private val stateMachine: AuthStateMachine,
+    private val engine: CognitoAuthEngine,
     private val configuration: AuthConfiguration,
     private val hubEmitter: AuthHubEventEmitter = AuthHubEventEmitter()
 ) {
@@ -47,84 +36,27 @@ internal class SignInUseCase(
         password: String?,
         options: AuthSignInOptions = AuthSignInOptions.defaults()
     ): AuthSignInResult {
-        val signInData = getSignInData(username = username, password = password, options = options)
+        val cognitoOptions = options as? AWSCognitoAuthSignInOptions ?: AWSCognitoAuthSignInOptions.builder().build()
 
-        // Make sure we can sign in
-        waitForStateThatAllowsSignIn()
-
-        val event = AuthenticationEvent(AuthenticationEvent.EventType.SignInRequested(signInData))
-        val result = stateMachine.sendEventAndGetSignInResult(event)
+        val result = try {
+            engine.signIn(
+                username = username,
+                password = password,
+                flowType = EngineBridge.toEngine(cognitoOptions.authFlowType ?: configuration.authFlowType),
+                preferredFirstFactor = cognitoOptions.preferredFirstFactor,
+                callingActivity = cognitoOptions.callingActivity,
+                metadata = cognitoOptions.metadata
+            )
+        } catch (e: CognitoAuthEngine.PriorStateError) {
+            throw e.error.toAuthException("Sign in failed.")
+        } catch (e: EngineException) {
+            throw EngineBridge.toAuthException(e)
+        }
 
         if (result.isSignedIn) {
             hubEmitter.sendHubEvent(AuthChannelEventName.SIGNED_IN.toString())
         }
 
         return result
-    }
-
-    private suspend fun waitForStateThatAllowsSignIn(): AuthState {
-        val authState = stateMachine.state.mapNotNull { authState ->
-            when (val authNState = authState.authNState) {
-                is AuthenticationState.NotConfigured -> throw InvalidUserPoolConfigurationException()
-                is AuthenticationState.SignedOut, is AuthenticationState.Configured -> authState
-                is AuthenticationState.SignedIn -> throw SignedInException()
-                is AuthenticationState.SigningOut -> null
-                is AuthenticationState.SigningIn -> {
-                    // Cancel the sign in
-                    stateMachine.send(AuthenticationEvent(AuthenticationEvent.EventType.CancelSignIn()))
-                    null
-                }
-                is AuthenticationState.Error -> throw authNState.exception.toAuthException("Sign in failed.")
-                else -> throw InvalidStateException()
-            }
-        }.first()
-        return authState
-    }
-
-    private fun getSignInData(username: String?, password: String?, options: AuthSignInOptions): SignInData {
-        val cognitoOptions = options as? AWSCognitoAuthSignInOptions ?: AWSCognitoAuthSignInOptions.builder().build()
-        return when (cognitoOptions.authFlowType ?: configuration.authFlowType) {
-            AuthFlowType.USER_SRP_AUTH -> SignInData.SRPSignInData(
-                username = username,
-                password = password,
-                metadata = cognitoOptions.metadata,
-                authFlowType = EngineAuthFlowType.USER_SRP_AUTH
-            )
-            AuthFlowType.CUSTOM_AUTH, AuthFlowType.CUSTOM_AUTH_WITHOUT_SRP -> SignInData.CustomAuthSignInData(
-                username = username,
-                metadata = cognitoOptions.metadata
-            )
-            AuthFlowType.CUSTOM_AUTH_WITH_SRP -> SignInData.CustomSRPAuthSignInData(
-                username = username,
-                password = password,
-                metadata = cognitoOptions.metadata
-            )
-            AuthFlowType.USER_PASSWORD_AUTH -> SignInData.MigrationAuthSignInData(
-                username = username,
-                password = password,
-                metadata = cognitoOptions.metadata,
-                authFlowType = EngineAuthFlowType.USER_PASSWORD_AUTH
-            )
-            AuthFlowType.USER_AUTH -> when (cognitoOptions.preferredFirstFactor) {
-                AuthFactorType.PASSWORD -> SignInData.MigrationAuthSignInData(
-                    username = username,
-                    password = password,
-                    metadata = cognitoOptions.metadata,
-                    authFlowType = EngineAuthFlowType.USER_AUTH
-                )
-                AuthFactorType.PASSWORD_SRP -> SignInData.SRPSignInData(
-                    username = username,
-                    password = password,
-                    metadata = cognitoOptions.metadata,
-                    authFlowType = EngineAuthFlowType.USER_AUTH
-                )
-                else -> SignInData.UserAuthSignInData(
-                    username = username,
-                    preferredChallenge = cognitoOptions.preferredFirstFactor,
-                    callingActivity = cognitoOptions.callingActivity,
-                    metadata = cognitoOptions.metadata
-                )
-            }
-        }
     }
 }

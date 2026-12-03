@@ -21,7 +21,6 @@ import com.amplifyframework.auth.AWSCredentials
 import com.amplifyframework.auth.AuthException
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidAccountTypeException
-import com.amplifyframework.auth.cognito.engine.helpers.SessionHelper
 import com.amplifyframework.auth.exceptions.ConfigurationException
 import com.amplifyframework.auth.exceptions.InvalidStateException
 import com.amplifyframework.auth.exceptions.SignedOutException
@@ -58,14 +57,6 @@ data class AWSCognitoAuthSession internal constructor(
 
 internal fun AWSCognitoAuthSession.requireAccessToken(): String =
     accessToken ?: throw InvalidUserPoolConfigurationException()
-
-internal fun AmplifyCredential.isValid(): Boolean = when (this) {
-    is AmplifyCredential.UserPool -> SessionHelper.isValidTokens(signedInData.cognitoUserPoolTokens)
-    is AmplifyCredential.UserAndIdentityPool ->
-        SessionHelper.isValidTokens(signedInData.cognitoUserPoolTokens) && SessionHelper.isValidSession(credentials)
-    is AmplifyCredential.IdentityPoolTypeCredential -> SessionHelper.isValidSession(credentials)
-    else -> false
-}
 
 internal fun AmplifyCredential.getCognitoSession(exception: AuthException? = null): AWSCognitoAuthSession {
     fun getCredentialsResult(

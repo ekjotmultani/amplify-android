@@ -20,6 +20,7 @@ import com.amplifyframework.auth.AuthException
 import com.amplifyframework.auth.cognito.AuthConfiguration
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidOauthConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
+import com.amplifyframework.auth.cognito.exceptions.invalidstate.SignedInException
 import com.amplifyframework.auth.cognito.exceptions.service.CodeValidationException
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidGrantException
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidParameterException
@@ -49,6 +50,7 @@ internal object EngineBridge {
     fun toAuthException(error: EngineException): AuthException = when (error) {
         is EngineException.Service -> error.toServiceException()
         is EngineException.InvalidState -> InvalidStateException(message = error.message.orEmpty())
+        is EngineException.AlreadySignedIn -> SignedInException()
         is EngineException.SignedOut -> SignedOutException()
         is EngineException.SessionExpired -> SessionExpiredException(
             message = error.message.orEmpty(),
@@ -72,7 +74,9 @@ internal object EngineBridge {
             error.cause
         )
         is EngineException.WebAuthn -> when (error.kind) {
-            EngineException.WebAuthnKind.CredentialAlreadyExists -> WebAuthnCredentialAlreadyExistsException(error.cause)
+            EngineException.WebAuthnKind.CredentialAlreadyExists -> WebAuthnCredentialAlreadyExistsException(
+                error.cause
+            )
             EngineException.WebAuthnKind.Failed ->
                 WebAuthnFailedException(error.message.orEmpty(), error.recoverySuggestion, error.cause)
             EngineException.WebAuthnKind.NotSupported -> if (error.message.isNullOrEmpty()) {

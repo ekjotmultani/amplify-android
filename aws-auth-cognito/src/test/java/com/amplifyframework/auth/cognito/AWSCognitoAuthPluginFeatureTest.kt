@@ -17,8 +17,13 @@ package com.amplifyframework.auth.cognito
 
 import aws.sdk.kotlin.services.cognitoidentity.CognitoIdentityClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
+import com.amplifyframework.auth.cognito.engine.CredentialStoreClient
 import com.amplifyframework.auth.cognito.engine.EngineBridge
+import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
+import com.amplifyframework.auth.cognito.engine.isValid
 import com.amplifyframework.auth.cognito.featuretest.AuthAPI
 import com.amplifyframework.auth.cognito.featuretest.ExpectationShapes
 import com.amplifyframework.auth.cognito.featuretest.ExpectationShapes.Cognito
@@ -27,7 +32,6 @@ import com.amplifyframework.auth.cognito.featuretest.ExpectationShapes.Cognito.C
 import com.amplifyframework.auth.cognito.featuretest.FeatureTestCase
 import com.amplifyframework.auth.cognito.featuretest.generators.toJsonElement
 import com.amplifyframework.auth.cognito.featuretest.serializers.deserializeToAuthState
-import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
 import com.amplifyframework.auth.cognito.usecases.AuthUseCaseFactory
 import com.amplifyframework.logging.Logger
 import com.amplifyframework.statemachine.codegen.data.AmplifyCredential
@@ -65,9 +69,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
-import com.amplifyframework.auth.cognito.engine.AuthEnvironment
-import com.amplifyframework.auth.cognito.engine.AuthStateMachine
-import com.amplifyframework.auth.cognito.engine.CredentialStoreClient
 
 @RunWith(Parameterized::class)
 class AWSCognitoAuthPluginFeatureTest(private val testCase: FeatureTestCase) {
@@ -177,7 +178,7 @@ class AWSCognitoAuthPluginFeatureTest(private val testCase: FeatureTestCase) {
          * Always consider amplify credential is valid. This will need to be mocked otherwise
          * when we test the expiration based test cases.
          */
-        mockkStatic("com.amplifyframework.auth.cognito.AWSCognitoAuthSessionKt")
+        mockkStatic("com.amplifyframework.auth.cognito.engine.CredentialValidityKt")
         every { any<AmplifyCredential>().isValid() } returns true
 
         val credentialStoreClient = mockk<CredentialStoreClient>(relaxed = true)

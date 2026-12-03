@@ -17,7 +17,8 @@ package com.amplifyframework.auth.cognito.usecases
 
 import com.amplifyframework.auth.AuthChannelEventName
 import com.amplifyframework.auth.cognito.AWSCognitoAuthSession
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.EngineBridge
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidAccountTypeException
 import com.amplifyframework.auth.cognito.getCognitoSession
 import com.amplifyframework.auth.cognito.isValid
@@ -101,7 +102,7 @@ internal class FetchAuthSessionUseCase(
                 is AuthorizationState.Error -> {
                     when (val error = authZState.exception) {
                         is SessionError -> {
-                            when (val innerException = error.exception) {
+                            when (val innerException = EngineBridge.mapError(error.exception)) {
                                 is SignedOutException -> {
                                     error.amplifyCredential.getCognitoSession(innerException)
                                 }

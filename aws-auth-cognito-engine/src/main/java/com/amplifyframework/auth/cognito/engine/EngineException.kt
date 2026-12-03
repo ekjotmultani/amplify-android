@@ -90,7 +90,8 @@ sealed class EngineException(
     /**
      * Replaces UserCancelledException.
      */
-    class UserCancelled(message: String, recoverySuggestion: String) : EngineException(message, recoverySuggestion)
+    class UserCancelled(message: String, recoverySuggestion: String, cause: Throwable? = null) :
+        EngineException(message, recoverySuggestion, cause)
 
     /**
      * Replaces the four WebAuthn exceptions. [message] is used only by [WebAuthnKind.Failed] and
@@ -99,8 +100,9 @@ sealed class EngineException(
     class WebAuthn(
         val kind: WebAuthnKind,
         message: String = "",
+        recoverySuggestion: String? = null,
         cause: Throwable? = null
-    ) : EngineException(message, cause = cause)
+    ) : EngineException(message, recoverySuggestion, cause)
 
     @InternalAmplifyApi
     enum class WebAuthnKind {

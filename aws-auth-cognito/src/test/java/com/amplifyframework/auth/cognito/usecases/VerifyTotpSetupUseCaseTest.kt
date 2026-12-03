@@ -20,7 +20,7 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.CodeMismatchExcepti
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.VerifySoftwareTokenRequest
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.VerifySoftwareTokenResponse
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.VerifySoftwareTokenResponseType
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.mockSignedInData
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthVerifyTOTPSetupOptions
 import com.amplifyframework.statemachine.codegen.states.AuthenticationState

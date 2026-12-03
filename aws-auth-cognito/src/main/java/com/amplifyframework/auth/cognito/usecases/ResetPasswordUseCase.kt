@@ -18,15 +18,15 @@ package com.amplifyframework.auth.cognito.usecases
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.forgotPassword
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.AnalyticsMetadataType
-import com.amplifyframework.auth.cognito.AuthEnvironment
-import com.amplifyframework.auth.cognito.helpers.AuthHelper
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
+import com.amplifyframework.auth.cognito.engine.util.toAuthCodeDeliveryDetails
+import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthResetPasswordOptions
-import com.amplifyframework.auth.cognito.util.toAuthCodeDeliveryDetails
 import com.amplifyframework.auth.options.AuthResetPasswordOptions
 import com.amplifyframework.auth.result.AuthResetPasswordResult
 import com.amplifyframework.auth.result.step.AuthNextResetPasswordStep
 import com.amplifyframework.auth.result.step.AuthResetPasswordStep
-import com.amplifyframework.statemachine.codegen.data.requireAppClientId
 
 /**
  * Business logic to reset password if user forgot the old password.
@@ -41,7 +41,7 @@ internal class ResetPasswordUseCase(
     ): AuthResetPasswordResult {
         val awsOptions = options as? AWSCognitoAuthResetPasswordOptions
 
-        val appClientId = environment.configuration.userPool.requireAppClientId()
+        val appClientId = environment.configuration.userPool?.appClient ?: throw InvalidUserPoolConfigurationException()
         val appClientSecret = environment.configuration.userPool?.appClientSecret
         val encodedContextData = environment.getUserContextData(username)
         val pinpointEndpointId = environment.getPinpointEndpointId()

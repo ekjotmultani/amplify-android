@@ -20,9 +20,9 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.associateSoftwareToken
 import com.amplifyframework.AmplifyException
 import com.amplifyframework.auth.AuthException
 import com.amplifyframework.auth.TOTPSetupDetails
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 import com.amplifyframework.auth.cognito.requireAccessToken
-import com.amplifyframework.auth.cognito.requireSignedInState
 
 internal class SetupTotpUseCase(
     private val fetchAuthSession: FetchAuthSessionUseCase,

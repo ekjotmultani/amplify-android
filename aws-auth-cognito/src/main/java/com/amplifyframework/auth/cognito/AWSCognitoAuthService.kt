@@ -15,15 +15,11 @@
 
 package com.amplifyframework.auth.cognito
 
-import aws.sdk.kotlin.runtime.http.operation.customUserAgentMetadata
 import aws.sdk.kotlin.services.cognitoidentity.CognitoIdentityClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
-import aws.sdk.kotlin.services.cognitoidentityprovider.endpoints.CognitoIdentityProviderEndpointProvider
-import aws.smithy.kotlin.runtime.client.RequestInterceptorContext
-import aws.smithy.kotlin.runtime.client.endpoints.Endpoint
-import aws.smithy.kotlin.runtime.http.interceptors.HttpInterceptor
+import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
+import com.amplifyframework.auth.cognito.engine.EngineBridge
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
-import com.amplifyframework.util.setHttpEngine
 
 interface AWSCognitoAuthService {
     val cognitoIdentityProviderClient: CognitoIdentityProviderClient?
@@ -31,50 +27,18 @@ interface AWSCognitoAuthService {
     val customUserAgentPairs: MutableMap<String, String>
 
     companion object {
-        internal fun fromConfiguration(configuration: AuthConfiguration): AWSCognitoAuthService {
-            val customPairs: MutableMap<String, String> = mutableMapOf()
-            val cognitoIdentityProviderClient = configuration.userPool?.let { it ->
-                CognitoIdentityProviderClient {
-                    setHttpEngine()
-
-                    this.region = it.region
-                    this.endpointProvider = it.endpoint?.let { endpoint ->
-                        CognitoIdentityProviderEndpointProvider { Endpoint(endpoint) }
-                    }
-                    this.interceptors += object : HttpInterceptor {
-                        override suspend fun modifyBeforeSerialization(context: RequestInterceptorContext<Any>): Any {
-                            customPairs.forEach { (key, value) ->
-                                context.executionContext.customUserAgentMetadata.add(key, value)
-                            }
-                            return super.modifyBeforeSerialization(context)
-                        }
-                    }
-                }
-            }
-
-            val cognitoIdentityClient = configuration.identityPool?.let { it ->
-                CognitoIdentityClient {
-                    setHttpEngine()
-
-                    this.region = it.region
-                    this.interceptors += object : HttpInterceptor {
-                        override suspend fun modifyBeforeSerialization(context: RequestInterceptorContext<Any>): Any {
-                            customPairs.forEach { (key, value) ->
-                                context.executionContext.customUserAgentMetadata.add(key, value)
-                            }
-                            return super.modifyBeforeSerialization(context)
-                        }
-                    }
-                }
-            }
-
-            return object : AWSCognitoAuthService {
-                override val cognitoIdentityProviderClient = cognitoIdentityProviderClient
-                override val cognitoIdentityClient = cognitoIdentityClient
-                override val customUserAgentPairs = customPairs
-            }
-        }
+        internal fun fromConfiguration(configuration: AuthConfiguration): AWSCognitoAuthService =
+            CognitoServiceClients.fromConfiguration(EngineBridge.toEngineConfiguration(configuration)).toAuthService()
     }
+}
+
+/**
+ * The public escape-hatch view of the engine's SDK clients.
+ */
+internal fun CognitoServiceClients.toAuthService(): AWSCognitoAuthService = object : AWSCognitoAuthService {
+    override val cognitoIdentityProviderClient = this@toAuthService.cognitoIdentityProviderClient
+    override val cognitoIdentityClient = this@toAuthService.cognitoIdentityClient
+    override val customUserAgentPairs = this@toAuthService.customUserAgentPairs
 }
 
 internal fun AWSCognitoAuthService.requireIdentityClient() =

@@ -15,7 +15,7 @@
 
 package com.amplifyframework.auth.cognito.usecases
 
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.mockSignedInData
 import com.amplifyframework.auth.exceptions.InvalidStateException
 import com.amplifyframework.auth.exceptions.SignedOutException

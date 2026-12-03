@@ -19,11 +19,11 @@ import android.app.Activity
 import com.amplifyframework.auth.AuthChannelEventName
 import com.amplifyframework.auth.AuthProvider
 import com.amplifyframework.auth.cognito.AuthConfiguration
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidOauthConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.invalidstate.SignedInException
-import com.amplifyframework.auth.cognito.helpers.HostedUIHelper
+import com.amplifyframework.auth.cognito.helpers.HostedUIOptionsMapper
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthWebUISignInOptions
 import com.amplifyframework.auth.cognito.toAuthException
 import com.amplifyframework.auth.exceptions.InvalidStateException
@@ -58,7 +58,7 @@ internal class WebUiSignInUseCase(
             throw InvalidOauthConfigurationException()
         }
 
-        val hostedUIOptions = HostedUIHelper.createHostedUIOptions(callingActivity, provider, options)
+        val hostedUIOptions = HostedUIOptionsMapper.createHostedUIOptions(callingActivity, provider, options)
         val event = AuthenticationEvent(
             AuthenticationEvent.EventType.SignInRequested(
                 SignInData.HostedUISignInData(hostedUIOptions)

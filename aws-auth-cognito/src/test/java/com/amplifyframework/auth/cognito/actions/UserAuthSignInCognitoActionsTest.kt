@@ -22,10 +22,11 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.ChallengeNameType
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.InitiateAuthRequest
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.InitiateAuthResponse
 import com.amplifyframework.auth.AuthFactorType
-import com.amplifyframework.auth.cognito.AWSCognitoAuthService
-import com.amplifyframework.auth.cognito.AuthConfiguration
-import com.amplifyframework.auth.cognito.AuthEnvironment
-import com.amplifyframework.auth.cognito.StoreClientBehavior
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
+import com.amplifyframework.auth.cognito.engine.EngineConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineUserPoolConfiguration
+import com.amplifyframework.auth.cognito.engine.StoreClientBehavior
 import com.amplifyframework.logging.Logger
 import com.amplifyframework.statemachine.EventDispatcher
 import com.amplifyframework.statemachine.StateMachineEvent
@@ -34,7 +35,6 @@ import com.amplifyframework.statemachine.codegen.data.AuthChallenge
 import com.amplifyframework.statemachine.codegen.data.CredentialType
 import com.amplifyframework.statemachine.codegen.data.DeviceMetadata
 import com.amplifyframework.statemachine.codegen.data.SignInMethod
-import com.amplifyframework.statemachine.codegen.data.UserPoolConfiguration
 import com.amplifyframework.statemachine.codegen.data.WebAuthnSignInContext
 import com.amplifyframework.statemachine.codegen.events.SignInEvent
 import io.mockk.coEvery
@@ -57,15 +57,15 @@ class UserAuthSignInCognitoActionsTest {
     private val dummyDeviceKey = "device-key"
     private val dummyDeviceGroup = "device-group-key"
 
-    private val pool = mockk<UserPoolConfiguration> {
+    private val pool = mockk<EngineUserPoolConfiguration> {
         every { appClient } returns "client"
         every { appClientSecret } returns null
         every { pinpointAppId } returns null
     }
-    private val configuration = mockk<AuthConfiguration> {
+    private val configuration = mockk<EngineConfiguration> {
         every { userPool } returns pool
     }
-    private val cognitoAuthService = mockk<AWSCognitoAuthService>()
+    private val cognitoAuthService = mockk<CognitoServiceClients>()
     private val credentialStoreClient = mockk<StoreClientBehavior> {
         coEvery { loadCredentials(CredentialType.ASF) } returns AmplifyCredential.ASFDevice("asf_id")
         coEvery { loadCredentials(CredentialType.Device(username)) } returns AmplifyCredential.DeviceData(

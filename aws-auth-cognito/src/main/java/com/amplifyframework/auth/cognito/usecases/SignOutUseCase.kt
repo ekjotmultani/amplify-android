@@ -16,7 +16,9 @@
 package com.amplifyframework.auth.cognito.usecases
 
 import com.amplifyframework.auth.AuthChannelEventName
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.EngineBridge
+import com.amplifyframework.auth.cognito.engine.EngineException
 import com.amplifyframework.auth.cognito.exceptions.service.UserCancelledException
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthSignOutOptions
 import com.amplifyframework.auth.cognito.result.AWSCognitoAuthSignOutResult
@@ -110,8 +112,9 @@ internal class SignOutUseCase(
                     )
                     authNState is AuthenticationState.SigningOut -> {
                         val state = authNState.signOutState
-                        if (state is SignOutState.Error && state.exception is UserCancelledException) {
-                            cancellationException = state.exception
+                        val exception = (state as? SignOutState.Error)?.exception
+                        if (exception is EngineException.UserCancelled) {
+                            cancellationException = EngineBridge.toAuthException(exception) as UserCancelledException
                         }
                         null
                     }

@@ -19,6 +19,7 @@ import com.amplifyframework.annotations.InternalAmplifyApi
 
 @InternalAmplifyApi
 typealias ActionClosure = suspend (EventDispatcher, Environment) -> Unit
+
 @InternalAmplifyApi
 typealias BoundActionClosure<T> = suspend T.(String?, EventDispatcher) -> Unit
 

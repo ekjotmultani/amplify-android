@@ -17,6 +17,8 @@ package com.amplifyframework.auth.cognito.helpers
 
 import com.amplifyframework.auth.AuthFactorType
 import com.amplifyframework.auth.MFAType
+import com.amplifyframework.auth.cognito.engine.helpers.SignInChallengeHelper
+import com.amplifyframework.auth.cognito.engine.helpers.UserPoolSignInHelper
 import com.amplifyframework.auth.result.step.AuthSignInStep
 import com.amplifyframework.statemachine.codegen.data.SignInTOTPSetupData
 import com.amplifyframework.statemachine.codegen.states.CustomSignInState

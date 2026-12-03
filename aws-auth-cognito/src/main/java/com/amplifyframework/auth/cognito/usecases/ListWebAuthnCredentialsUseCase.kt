@@ -18,10 +18,10 @@ package com.amplifyframework.auth.cognito.usecases
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.listWebAuthnCredentials
 import aws.smithy.kotlin.runtime.time.toJvmInstant
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthListWebAuthnCredentialsOptions.Companion.maxResults
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthListWebAuthnCredentialsOptions.Companion.nextToken
-import com.amplifyframework.auth.cognito.requireSignedInState
 import com.amplifyframework.auth.cognito.result.AWSCognitoAuthListWebAuthnCredentialsResult
 import com.amplifyframework.auth.cognito.result.CognitoWebAuthnCredential
 import com.amplifyframework.auth.options.AuthListWebAuthnCredentialsOptions

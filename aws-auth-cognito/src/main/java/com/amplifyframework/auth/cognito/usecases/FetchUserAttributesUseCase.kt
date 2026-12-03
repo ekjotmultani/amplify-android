@@ -19,8 +19,8 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderCl
 import aws.sdk.kotlin.services.cognitoidentityprovider.getUser
 import com.amplifyframework.auth.AuthUserAttribute
 import com.amplifyframework.auth.AuthUserAttributeKey
-import com.amplifyframework.auth.cognito.AuthStateMachine
-import com.amplifyframework.auth.cognito.requireSignedInState
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 
 internal class FetchUserAttributesUseCase(
     private val client: CognitoIdentityProviderClient,

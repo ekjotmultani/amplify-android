@@ -18,9 +18,9 @@ package com.amplifyframework.auth.cognito.usecases
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.verifyUserAttribute
 import com.amplifyframework.auth.AuthUserAttributeKey
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 import com.amplifyframework.auth.cognito.requireAccessToken
-import com.amplifyframework.auth.cognito.requireSignedInState
 
 internal class ConfirmUserAttributeUseCase(
     private val client: CognitoIdentityProviderClient,

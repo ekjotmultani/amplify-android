@@ -21,12 +21,12 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.SmsMfaSettingsType
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.SoftwareTokenMfaSettingsType
 import aws.sdk.kotlin.services.cognitoidentityprovider.setUserMfaPreference
 import com.amplifyframework.auth.MFAType
-import com.amplifyframework.auth.cognito.AuthStateMachine
 import com.amplifyframework.auth.cognito.MFAPreference
 import com.amplifyframework.auth.cognito.UserMFAPreference
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidParameterException
 import com.amplifyframework.auth.cognito.requireAccessToken
-import com.amplifyframework.auth.cognito.requireSignedInState
 
 internal class UpdateMfaPreferenceUseCase(
     private val client: CognitoIdentityProviderClient,

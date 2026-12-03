@@ -17,6 +17,8 @@ package com.amplifyframework.auth.cognito.helpers
 
 import android.app.Activity
 import com.amplifyframework.auth.AuthProvider
+import com.amplifyframework.auth.cognito.engine.EngineWebUIPrompt
+import com.amplifyframework.auth.cognito.engine.helpers.HostedUIHelper
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthWebUISignInOptions
 import com.amplifyframework.auth.cognito.options.AuthWebUIPrompt
 import io.kotest.matchers.shouldBe
@@ -36,7 +38,7 @@ class HostedUIHelperTest {
             .preferPrivateSession(true)
             .build()
 
-        val hostedUIOptions = HostedUIHelper.createHostedUIOptions(
+        val hostedUIOptions = HostedUIOptionsMapper.createHostedUIOptions(
             callingActivity = mockActivity,
             authProvider = AuthProvider.google(),
             options = options
@@ -57,7 +59,7 @@ class HostedUIHelperTest {
             .preferPrivateSession(false)
             .build()
 
-        val hostedUIOptions = HostedUIHelper.createHostedUIOptions(
+        val hostedUIOptions = HostedUIOptionsMapper.createHostedUIOptions(
             callingActivity = mockActivity,
             authProvider = AuthProvider.facebook(),
             options = options
@@ -77,7 +79,7 @@ class HostedUIHelperTest {
             .browserPackage("com.android.chrome")
             .build()
 
-        val hostedUIOptions = HostedUIHelper.createHostedUIOptions(
+        val hostedUIOptions = HostedUIOptionsMapper.createHostedUIOptions(
             callingActivity = mockActivity,
             authProvider = null,
             options = options
@@ -99,7 +101,7 @@ class HostedUIHelperTest {
             .resource("myapp://")
             .build()
 
-        val hostedUIOptions = HostedUIHelper.createHostedUIOptions(
+        val hostedUIOptions = HostedUIOptionsMapper.createHostedUIOptions(
             callingActivity = mockActivity,
             authProvider = null,
             options = options
@@ -109,7 +111,7 @@ class HostedUIHelperTest {
         hostedUIOptions.nonce shouldBe "nonce"
         hostedUIOptions.language shouldBe "en"
         hostedUIOptions.loginHint shouldBe "username"
-        hostedUIOptions.prompt shouldBe listOf(AuthWebUIPrompt.LOGIN, AuthWebUIPrompt.CONSENT)
+        hostedUIOptions.prompt shouldBe listOf(EngineWebUIPrompt.LOGIN, EngineWebUIPrompt.CONSENT)
         hostedUIOptions.resource shouldBe "myapp://"
     }
 

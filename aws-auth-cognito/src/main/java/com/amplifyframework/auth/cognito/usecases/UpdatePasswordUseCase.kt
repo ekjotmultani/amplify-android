@@ -17,9 +17,9 @@ package com.amplifyframework.auth.cognito.usecases
 
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.changePassword
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 import com.amplifyframework.auth.cognito.requireAccessToken
-import com.amplifyframework.auth.cognito.requireSignedInState
 
 internal class UpdatePasswordUseCase(
     private val client: CognitoIdentityProviderClient,

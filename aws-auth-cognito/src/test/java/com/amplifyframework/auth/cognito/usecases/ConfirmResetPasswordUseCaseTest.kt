@@ -21,9 +21,9 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.AnalyticsMetadataTy
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.CognitoIdentityProviderException
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.ConfirmForgotPasswordRequest
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.ConfirmForgotPasswordResponse
-import com.amplifyframework.auth.cognito.AuthEnvironment
-import com.amplifyframework.auth.cognito.AuthStateMachine
 import com.amplifyframework.auth.cognito.MockAuthHelperRule
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.exceptions.ConfigurationException
 import com.amplifyframework.statemachine.codegen.states.AuthenticationState
 import io.kotest.assertions.throwables.shouldNotThrowAny

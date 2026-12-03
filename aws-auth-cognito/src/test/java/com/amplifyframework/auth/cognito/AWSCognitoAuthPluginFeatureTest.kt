@@ -17,6 +17,8 @@ package com.amplifyframework.auth.cognito
 
 import aws.sdk.kotlin.services.cognitoidentity.CognitoIdentityClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
+import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
+import com.amplifyframework.auth.cognito.engine.EngineBridge
 import com.amplifyframework.auth.cognito.featuretest.AuthAPI
 import com.amplifyframework.auth.cognito.featuretest.ExpectationShapes
 import com.amplifyframework.auth.cognito.featuretest.ExpectationShapes.Cognito
@@ -25,7 +27,7 @@ import com.amplifyframework.auth.cognito.featuretest.ExpectationShapes.Cognito.C
 import com.amplifyframework.auth.cognito.featuretest.FeatureTestCase
 import com.amplifyframework.auth.cognito.featuretest.generators.toJsonElement
 import com.amplifyframework.auth.cognito.featuretest.serializers.deserializeToAuthState
-import com.amplifyframework.auth.cognito.helpers.AuthHelper
+import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
 import com.amplifyframework.auth.cognito.usecases.AuthUseCaseFactory
 import com.amplifyframework.logging.Logger
 import com.amplifyframework.statemachine.codegen.data.AmplifyCredential
@@ -63,6 +65,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.CredentialStoreClient
 
 @RunWith(Parameterized::class)
 class AWSCognitoAuthPluginFeatureTest(private val testCase: FeatureTestCase) {
@@ -163,7 +168,7 @@ class AWSCognitoAuthPluginFeatureTest(private val testCase: FeatureTestCase) {
                 .getJSONObject("awsCognitoAuthPlugin")
         val authConfiguration = AuthConfiguration.fromJson(configJSONObject)
 
-        val authService = mockk<AWSCognitoAuthService> {
+        val authService = mockk<CognitoServiceClients> {
             every { cognitoIdentityProviderClient } returns mockCognitoIPClient
             every { cognitoIdentityClient } returns mockCognitoIdClient
         }
@@ -184,7 +189,7 @@ class AWSCognitoAuthPluginFeatureTest(private val testCase: FeatureTestCase) {
 
         val authEnvironment = AuthEnvironment(
             mockk(),
-            authConfiguration,
+            EngineBridge.toEngineConfiguration(authConfiguration),
             authService,
             credentialStoreClient,
             null,
@@ -196,7 +201,7 @@ class AWSCognitoAuthPluginFeatureTest(private val testCase: FeatureTestCase) {
 
         return Pair(
             authEnvironment,
-            AuthUseCaseFactory(authEnvironment, authStateMachine)
+            AuthUseCaseFactory(authEnvironment, authStateMachine, authConfiguration)
         )
     }
 

@@ -26,10 +26,13 @@ import androidx.credentials.PublicKeyCredential
 import androidx.credentials.exceptions.domerrors.NotSupportedError
 import androidx.credentials.exceptions.publickeycredential.CreatePublicKeyCredentialDomException
 import androidx.credentials.exceptions.publickeycredential.GetPublicKeyCredentialDomException
+import com.amplifyframework.auth.cognito.engine.EngineException
+import com.amplifyframework.auth.cognito.engine.helpers.WebAuthnHelper
 import com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnNotSupportedException
+import com.amplifyframework.auth.cognito.toAuthException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.assertions.throwables.shouldThrowWithMessage
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -85,9 +88,9 @@ class WebAuthnHelperTest {
         coEvery { credentialManager.getCredential(any(), any<GetCredentialRequest>()) } throws
             GetPublicKeyCredentialDomException(NotSupportedError())
 
-        shouldThrow<WebAuthnNotSupportedException> {
+        shouldThrow<EngineException.WebAuthn> {
             helper.getCredential(requestJson, mockk())
-        }
+        }.toAuthException("").shouldBeInstanceOf<WebAuthnNotSupportedException>()
     }
 
     @Test
@@ -101,16 +104,18 @@ class WebAuthnHelperTest {
         coEvery { credentialManager.createCredential(any(), any<CreatePublicKeyCredentialRequest>()) } throws
             CreatePublicKeyCredentialDomException(NotSupportedError())
 
-        shouldThrow<WebAuthnNotSupportedException> {
+        shouldThrow<EngineException.WebAuthn> {
             helper.createCredential(requestJson, mockk())
-        }
+        }.toAuthException("").shouldBeInstanceOf<WebAuthnNotSupportedException>()
     }
 
     @Config(sdk = [27])
     @Test
     fun `throws WebAuthnNotSupportedException for devices below API 28`() = runTest {
-        shouldThrowWithMessage<WebAuthnNotSupportedException>("Passkeys are only supported on API 28 and above") {
+        val mapped = shouldThrow<EngineException.WebAuthn> {
             helper.createCredential(requestJson, mockk())
-        }
+        }.toAuthException("")
+        mapped.shouldBeInstanceOf<WebAuthnNotSupportedException>()
+        mapped.message shouldBe "Passkeys are only supported on API 28 and above"
     }
 }

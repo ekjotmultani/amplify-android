@@ -16,17 +16,17 @@
 package com.amplifyframework.auth.cognito.data
 
 import android.content.Context
-import com.amplifyframework.auth.cognito.AuthConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineIdentityPoolConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineUserPoolConfiguration
 import com.amplifyframework.foundation.store.KeyValueRepository
 import com.amplifyframework.statemachine.codegen.data.AWSCredentials
 import com.amplifyframework.statemachine.codegen.data.AmplifyCredential
 import com.amplifyframework.statemachine.codegen.data.AuthCredentialStore
 import com.amplifyframework.statemachine.codegen.data.CognitoUserPoolTokens
 import com.amplifyframework.statemachine.codegen.data.DeviceMetadata
-import com.amplifyframework.statemachine.codegen.data.IdentityPoolConfiguration
 import com.amplifyframework.statemachine.codegen.data.SignInMethod
 import com.amplifyframework.statemachine.codegen.data.SignedInData
-import com.amplifyframework.statemachine.codegen.data.UserPoolConfiguration
 import java.util.Date
 import java.util.Locale
 import org.junit.Assert
@@ -99,7 +99,7 @@ class AWSCognitoLegacyCredentialStoreTest {
     }
 
     @Mock
-    private lateinit var mockConfig: AuthConfiguration
+    private lateinit var mockConfig: EngineConfiguration
 
     @Mock
     private lateinit var mockContext: Context
@@ -205,18 +205,20 @@ class AWSCognitoLegacyCredentialStoreTest {
 
     private fun setupIdentityPoolConfig() {
         `when`(mockConfig.identityPool).thenReturn(
-            IdentityPoolConfiguration {
-                this.poolId = IDENTITY_POOL_ID
-            }
+            EngineIdentityPoolConfiguration(region = null, poolId = IDENTITY_POOL_ID)
         )
     }
 
     private fun setupUserPoolConfig() {
         `when`(mockConfig.userPool).thenReturn(
-            UserPoolConfiguration {
-                this.poolId = USER_POOL_ID
-                this.appClientId = APP_CLIENT
-            }
+            EngineUserPoolConfiguration(
+                region = null,
+                endpoint = null,
+                poolId = USER_POOL_ID,
+                appClient = APP_CLIENT,
+                appClientSecret = null,
+                pinpointAppId = null
+            )
         )
     }
 

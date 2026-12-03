@@ -23,8 +23,9 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.InitiateAuthRespons
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.InvalidPasswordException
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.RespondToAuthChallengeResponse
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.UserNotFoundException
+import com.amplifyframework.auth.cognito.engine.EngineBridge
 import com.amplifyframework.auth.cognito.featuretest.generators.authstategenerators.AuthStateJsonGenerator.DUMMY_TOKEN
-import com.amplifyframework.auth.cognito.helpers.AuthHelper
+import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
 import com.amplifyframework.auth.cognito.usecases.SignInUseCase
 import com.amplifyframework.auth.cognito.usecases.SignOutUseCase
 import com.amplifyframework.auth.cognito.usecases.WebUiSignInResponseUseCase
@@ -66,6 +67,9 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.HostedUIClient
 
 private const val CONFIGURATION_PATH = "/feature-test/configuration/authconfiguration_oauth.json"
 private const val USERNAME_1 = "username"
@@ -106,7 +110,7 @@ class AuthValidationTest {
 
     private val environment = AuthEnvironment(
         context = mockk(),
-        configuration = configuration,
+        configuration = EngineBridge.toEngineConfiguration(configuration),
         cognitoAuthService = mockk {
             every { cognitoIdentityClient } returns identityClient
             every { cognitoIdentityProviderClient } returns identityProviderClient
@@ -138,7 +142,7 @@ class AuthValidationTest {
 
     private val webUiSignInUseCase = WebUiSignInUseCase(
         stateMachine = stateMachine,
-        configuration = environment.configuration
+        configuration = configuration
     )
 
     private val webUiSignInResponseUseCase = WebUiSignInResponseUseCase(

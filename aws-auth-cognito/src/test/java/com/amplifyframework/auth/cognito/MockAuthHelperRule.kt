@@ -15,7 +15,7 @@
 
 package com.amplifyframework.auth.cognito
 
-import com.amplifyframework.auth.cognito.helpers.AuthHelper
+import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject

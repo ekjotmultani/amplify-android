@@ -23,10 +23,10 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.SoftwareTokenMfaNot
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.VerifySoftwareTokenResponse
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.VerifySoftwareTokenResponseType
 import aws.sdk.kotlin.services.cognitoidentityprovider.verifySoftwareToken
-import com.amplifyframework.auth.cognito.AWSCognitoAuthService
-import com.amplifyframework.auth.cognito.AuthConfiguration
-import com.amplifyframework.auth.cognito.AuthEnvironment
-import com.amplifyframework.auth.cognito.StoreClientBehavior
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
+import com.amplifyframework.auth.cognito.engine.EngineConfiguration
+import com.amplifyframework.auth.cognito.engine.StoreClientBehavior
 import com.amplifyframework.logging.Logger
 import com.amplifyframework.statemachine.EventDispatcher
 import com.amplifyframework.statemachine.StateMachineEvent
@@ -47,8 +47,8 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class SetupTOTPCognitoActionsTest {
 
-    private val configuration = mockk<AuthConfiguration>()
-    private val cognitoAuthService = mockk<AWSCognitoAuthService>()
+    private val configuration = mockk<EngineConfiguration>()
+    private val cognitoAuthService = mockk<CognitoServiceClients>()
     private val credentialStoreClient = mockk<StoreClientBehavior>()
     private val logger = mockk<Logger>(relaxed = true)
     private val cognitoIdentityProviderClientMock = mockk<CognitoIdentityProviderClient>()

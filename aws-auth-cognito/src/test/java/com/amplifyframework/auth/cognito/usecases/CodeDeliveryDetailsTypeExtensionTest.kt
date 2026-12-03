@@ -18,7 +18,7 @@ package com.amplifyframework.auth.cognito.usecases
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.CodeDeliveryDetailsType
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.DeliveryMediumType
 import com.amplifyframework.auth.AuthCodeDeliveryDetails
-import com.amplifyframework.auth.cognito.util.toAuthCodeDeliveryDetails
+import com.amplifyframework.auth.cognito.engine.util.toAuthCodeDeliveryDetails
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 

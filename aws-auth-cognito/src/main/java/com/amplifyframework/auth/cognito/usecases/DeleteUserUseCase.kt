@@ -16,10 +16,10 @@
 package com.amplifyframework.auth.cognito.usecases
 
 import com.amplifyframework.auth.AuthChannelEventName
-import com.amplifyframework.auth.cognito.AuthStateMachine
-import com.amplifyframework.auth.cognito.helpers.collectWhile
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.helpers.collectWhile
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 import com.amplifyframework.auth.cognito.requireAccessToken
-import com.amplifyframework.auth.cognito.requireSignedInState
 import com.amplifyframework.auth.cognito.toAuthException
 import com.amplifyframework.auth.plugins.core.AuthHubEventEmitter
 import com.amplifyframework.statemachine.codegen.events.DeleteUserEvent
@@ -48,11 +48,11 @@ internal class DeleteUserUseCase(
                 val authNState = authState.authNState
                 val authZState = authState.authZState
 
+                val deleteUserState = (authZState as? AuthorizationState.DeletingUser)?.deleteUserState
                 when {
-                    authZState is AuthorizationState.DeletingUser &&
-                        authZState.deleteUserState is DeleteUserState.Error -> {
+                    deleteUserState is DeleteUserState.Error -> {
                         // Hold on to the exception until the state machine settles
-                        deleteUserException = authZState.deleteUserState.exception
+                        deleteUserException = deleteUserState.exception
                         true
                     }
                     authNState is AuthenticationState.SignedOut && authZState is AuthorizationState.Configured -> {

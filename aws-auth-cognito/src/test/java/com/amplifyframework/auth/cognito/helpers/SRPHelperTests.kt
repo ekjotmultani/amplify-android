@@ -15,6 +15,7 @@
 
 package com.amplifyframework.auth.cognito.helpers
 
+import com.amplifyframework.auth.cognito.engine.helpers.SRPHelper
 import java.math.BigInteger
 import java.util.Base64
 import org.junit.Assert.assertEquals

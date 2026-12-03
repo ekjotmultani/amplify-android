@@ -15,6 +15,7 @@
 
 package com.amplifyframework.auth.cognito.helpers
 
+import com.amplifyframework.auth.cognito.engine.helpers.CognitoDeviceHelper
 import org.junit.Test
 
 class CognitoDeviceHelperTests {

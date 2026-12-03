@@ -17,8 +17,8 @@ package com.amplifyframework.auth.cognito.usecases
 
 import android.content.Intent
 import android.net.Uri
-import com.amplifyframework.auth.cognito.AuthEnvironment
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.exceptions.service.UserCancelledException
 import com.amplifyframework.auth.cognito.testUtil.authState
 import com.amplifyframework.statemachine.StateMachineEvent

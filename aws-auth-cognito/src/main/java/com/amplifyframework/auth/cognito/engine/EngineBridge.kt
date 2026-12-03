@@ -17,6 +17,7 @@ package com.amplifyframework.auth.cognito.engine
 
 import com.amplifyframework.AmplifyException
 import com.amplifyframework.auth.AuthException
+import com.amplifyframework.auth.cognito.AuthConfiguration
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidOauthConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.service.CodeValidationException
@@ -28,6 +29,8 @@ import com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnCredentialA
 import com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnFailedException
 import com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnNotSupportedException
 import com.amplifyframework.auth.cognito.exceptions.webauthn.WebAuthnRpMismatchException
+import com.amplifyframework.auth.cognito.options.AuthFlowType
+import com.amplifyframework.auth.cognito.options.AuthWebUIPrompt
 import com.amplifyframework.auth.exceptions.ConfigurationException
 import com.amplifyframework.auth.exceptions.InvalidStateException
 import com.amplifyframework.auth.exceptions.NotAuthorizedException
@@ -65,11 +68,13 @@ internal object EngineBridge {
         }
         is EngineException.UserCancelled -> UserCancelledException(
             error.message.orEmpty(),
-            error.recoverySuggestion.orEmpty()
+            error.recoverySuggestion.orEmpty(),
+            error.cause
         )
         is EngineException.WebAuthn -> when (error.kind) {
             EngineException.WebAuthnKind.CredentialAlreadyExists -> WebAuthnCredentialAlreadyExistsException(error.cause)
-            EngineException.WebAuthnKind.Failed -> WebAuthnFailedException(error.message.orEmpty(), cause = error.cause)
+            EngineException.WebAuthnKind.Failed ->
+                WebAuthnFailedException(error.message.orEmpty(), error.recoverySuggestion, error.cause)
             EngineException.WebAuthnKind.NotSupported -> if (error.message.isNullOrEmpty()) {
                 WebAuthnNotSupportedException(error.cause)
             } else {
@@ -95,6 +100,54 @@ internal object EngineBridge {
         EngineException.ServiceKind.InvalidGrant -> InvalidGrantException(message.orEmpty(), recoverySuggestion)
         EngineException.ServiceKind.InvalidParameter -> InvalidParameterException(message, cause)
     }
+
+    fun toEngineConfiguration(configuration: AuthConfiguration) = EngineConfiguration(
+        userPool = configuration.userPool?.let {
+            EngineUserPoolConfiguration(
+                region = it.region,
+                endpoint = it.endpoint,
+                poolId = it.poolId,
+                appClient = it.appClient,
+                appClientSecret = it.appClientSecret,
+                pinpointAppId = it.pinpointAppId
+            )
+        },
+        identityPool = configuration.identityPool?.let {
+            EngineIdentityPoolConfiguration(region = it.region, poolId = it.poolId)
+        },
+        oauth = configuration.oauth?.let {
+            EngineOauthConfiguration(
+                appClient = it.appClient,
+                appSecret = it.appSecret,
+                domain = it.domain,
+                scopes = it.scopes,
+                signInRedirectURI = it.signInRedirectURI,
+                signOutRedirectURI = it.signOutRedirectURI
+            )
+        }
+    )
+
+    fun toEngine(flowType: AuthFlowType): EngineAuthFlowType = when (flowType) {
+        AuthFlowType.USER_SRP_AUTH -> EngineAuthFlowType.USER_SRP_AUTH
+        AuthFlowType.CUSTOM_AUTH -> EngineAuthFlowType.CUSTOM_AUTH
+        AuthFlowType.CUSTOM_AUTH_WITH_SRP -> EngineAuthFlowType.CUSTOM_AUTH_WITH_SRP
+        AuthFlowType.CUSTOM_AUTH_WITHOUT_SRP -> EngineAuthFlowType.CUSTOM_AUTH_WITHOUT_SRP
+        AuthFlowType.USER_PASSWORD_AUTH -> EngineAuthFlowType.USER_PASSWORD_AUTH
+        AuthFlowType.USER_AUTH -> EngineAuthFlowType.USER_AUTH
+    }
+
+    fun toEngine(prompt: AuthWebUIPrompt): EngineWebUIPrompt = when (prompt) {
+        AuthWebUIPrompt.NONE -> EngineWebUIPrompt.NONE
+        AuthWebUIPrompt.LOGIN -> EngineWebUIPrompt.LOGIN
+        AuthWebUIPrompt.SELECT_ACCOUNT -> EngineWebUIPrompt.SELECT_ACCOUNT
+        AuthWebUIPrompt.CONSENT -> EngineWebUIPrompt.CONSENT
+    }
+
+    /**
+     * Returns [error] with any engine exception converted, for errors the plugin returns inside a result instead of
+     * throwing.
+     */
+    fun mapError(error: Exception): Exception = if (error is EngineException) toAuthException(error) else error
 
     // A session-expired cause that is itself an engine error (an InvalidGrant from the token endpoint) is mapped
     // first, so the cause has the Amplify type it has today.

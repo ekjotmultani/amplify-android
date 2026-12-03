@@ -15,8 +15,9 @@
 
 package com.amplifyframework.auth.cognito.util
 
-import com.amplifyframework.auth.cognito.AuthStateMachine
-import com.amplifyframework.auth.cognito.helpers.UserPoolSignInHelper
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
+import com.amplifyframework.auth.cognito.engine.helpers.UserPoolSignInHelper
 import com.amplifyframework.statemachine.StateMachineEvent
 import com.amplifyframework.statemachine.codegen.states.AuthenticationState
 import com.amplifyframework.statemachine.codegen.states.AuthorizationState
@@ -41,3 +42,10 @@ internal suspend fun AuthStateMachine.sendEventAndGetSignInResult(event: StateMa
             else -> null
         }
     }.first()
+
+// Throws InvalidUserPoolConfigurationException if the authentication state is NotConfigured
+internal suspend fun AuthStateMachine.throwIfNotConfigured() {
+    if (getCurrentState().authNState is AuthenticationState.NotConfigured) {
+        throw InvalidUserPoolConfigurationException()
+    }
+}

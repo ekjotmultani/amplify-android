@@ -17,6 +17,7 @@ package com.amplifyframework.auth.cognito.helpers
 import com.amplifyframework.auth.AuthCodeDeliveryDetails
 import com.amplifyframework.auth.AuthFactorType
 import com.amplifyframework.auth.MFAType
+import com.amplifyframework.auth.cognito.engine.helpers.SignInChallengeHelper
 import com.amplifyframework.auth.cognito.mockAuthNextSignInStep
 import com.amplifyframework.auth.exceptions.UnknownException
 import com.amplifyframework.auth.result.AuthSignInResult

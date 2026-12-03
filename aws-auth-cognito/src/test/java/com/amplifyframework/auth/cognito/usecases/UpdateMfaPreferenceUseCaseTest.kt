@@ -24,13 +24,13 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.SoftwareTokenMfaSet
 import com.amplifyframework.auth.MFAType.EMAIL
 import com.amplifyframework.auth.MFAType.SMS
 import com.amplifyframework.auth.MFAType.TOTP
-import com.amplifyframework.auth.cognito.AuthStateMachine
 import com.amplifyframework.auth.cognito.MFAPreference
 import com.amplifyframework.auth.cognito.MFAPreference.DISABLED
 import com.amplifyframework.auth.cognito.MFAPreference.ENABLED
 import com.amplifyframework.auth.cognito.MFAPreference.NOT_PREFERRED
 import com.amplifyframework.auth.cognito.MFAPreference.PREFERRED
 import com.amplifyframework.auth.cognito.UserMFAPreference
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidParameterException
 import com.amplifyframework.auth.exceptions.InvalidStateException

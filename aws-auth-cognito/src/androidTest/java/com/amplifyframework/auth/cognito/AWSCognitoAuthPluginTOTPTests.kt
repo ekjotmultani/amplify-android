@@ -20,7 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.amplifyframework.auth.AuthUserAttribute
 import com.amplifyframework.auth.AuthUserAttributeKey
 import com.amplifyframework.auth.MFAType
-import com.amplifyframework.auth.cognito.helpers.value
+import com.amplifyframework.auth.cognito.engine.helpers.value
 import com.amplifyframework.auth.cognito.test.R
 import com.amplifyframework.auth.cognito.testutils.blockForCompletion
 import com.amplifyframework.auth.options.AuthSignUpOptions

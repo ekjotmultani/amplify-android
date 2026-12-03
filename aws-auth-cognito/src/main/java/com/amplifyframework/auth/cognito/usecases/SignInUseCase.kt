@@ -18,7 +18,8 @@ package com.amplifyframework.auth.cognito.usecases
 import com.amplifyframework.auth.AuthChannelEventName
 import com.amplifyframework.auth.AuthFactorType
 import com.amplifyframework.auth.cognito.AuthConfiguration
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.EngineAuthFlowType
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.invalidstate.SignedInException
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthSignInOptions
@@ -87,7 +88,7 @@ internal class SignInUseCase(
                 username = username,
                 password = password,
                 metadata = cognitoOptions.metadata,
-                authFlowType = AuthFlowType.USER_SRP_AUTH
+                authFlowType = EngineAuthFlowType.USER_SRP_AUTH
             )
             AuthFlowType.CUSTOM_AUTH, AuthFlowType.CUSTOM_AUTH_WITHOUT_SRP -> SignInData.CustomAuthSignInData(
                 username = username,
@@ -102,20 +103,20 @@ internal class SignInUseCase(
                 username = username,
                 password = password,
                 metadata = cognitoOptions.metadata,
-                authFlowType = AuthFlowType.USER_PASSWORD_AUTH
+                authFlowType = EngineAuthFlowType.USER_PASSWORD_AUTH
             )
             AuthFlowType.USER_AUTH -> when (cognitoOptions.preferredFirstFactor) {
                 AuthFactorType.PASSWORD -> SignInData.MigrationAuthSignInData(
                     username = username,
                     password = password,
                     metadata = cognitoOptions.metadata,
-                    authFlowType = AuthFlowType.USER_AUTH
+                    authFlowType = EngineAuthFlowType.USER_AUTH
                 )
                 AuthFactorType.PASSWORD_SRP -> SignInData.SRPSignInData(
                     username = username,
                     password = password,
                     metadata = cognitoOptions.metadata,
-                    authFlowType = AuthFlowType.USER_AUTH
+                    authFlowType = EngineAuthFlowType.USER_AUTH
                 )
                 else -> SignInData.UserAuthSignInData(
                     username = username,

@@ -17,6 +17,8 @@ package com.amplifyframework.auth.cognito
 
 import android.app.Activity
 import android.content.Intent
+import aws.sdk.kotlin.services.cognitoidentity.CognitoIdentityClient
+import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
 import com.amplifyframework.auth.AWSCognitoAuthMetadataType
 import com.amplifyframework.auth.AuthCodeDeliveryDetails
 import com.amplifyframework.auth.AuthDevice
@@ -27,6 +29,7 @@ import com.amplifyframework.auth.AuthUser
 import com.amplifyframework.auth.AuthUserAttribute
 import com.amplifyframework.auth.AuthUserAttributeKey
 import com.amplifyframework.auth.TOTPSetupDetails
+import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthListWebAuthnCredentialsOptions
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthVerifyTOTPSetupOptions
 import com.amplifyframework.auth.cognito.options.FederateToIdentityPoolOptions
@@ -552,10 +555,16 @@ class AWSCognitoAuthPluginTest {
 
     @Test
     fun verifyEscapeHatch() {
-        val expectedEscapeHatch = mockk<AWSCognitoAuthService>()
-        every { authPlugin.authEnvironment.cognitoAuthService } returns expectedEscapeHatch
+        val identityProviderClient = mockk<CognitoIdentityProviderClient>()
+        val identityClient = mockk<CognitoIdentityClient>()
+        every { authPlugin.authEnvironment.cognitoAuthService } returns mockk {
+            every { cognitoIdentityProviderClient } returns identityProviderClient
+            every { cognitoIdentityClient } returns identityClient
+            every { customUserAgentPairs } returns mutableMapOf()
+        }
 
-        authPlugin.escapeHatch shouldBe expectedEscapeHatch
+        authPlugin.escapeHatch.cognitoIdentityProviderClient shouldBe identityProviderClient
+        authPlugin.escapeHatch.cognitoIdentityClient shouldBe identityClient
     }
 
     @Test
@@ -871,7 +880,7 @@ class AWSCognitoAuthPluginTest {
     @Test
     fun verifyAddToUserAgent() {
         val mockPairs = mutableMapOf<String, String>()
-        val mockService = mockk<AWSCognitoAuthService>(relaxed = true) {
+        val mockService = mockk<CognitoServiceClients>(relaxed = true) {
             every { customUserAgentPairs } returns mockPairs
         }
         every { authPlugin.authEnvironment.cognitoAuthService } returns mockService

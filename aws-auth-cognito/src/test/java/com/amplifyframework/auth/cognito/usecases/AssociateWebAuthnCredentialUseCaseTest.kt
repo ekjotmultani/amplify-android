@@ -19,8 +19,8 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderCl
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.CompleteWebAuthnRegistrationResponse
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.StartWebAuthnRegistrationResponse
 import aws.smithy.kotlin.runtime.content.Document
-import com.amplifyframework.auth.cognito.AuthStateMachine
-import com.amplifyframework.auth.cognito.helpers.WebAuthnHelper
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.helpers.WebAuthnHelper
 import com.amplifyframework.auth.exceptions.SignedOutException
 import com.amplifyframework.auth.options.AuthAssociateWebAuthnCredentialsOptions
 import com.amplifyframework.statemachine.codegen.states.AuthenticationState

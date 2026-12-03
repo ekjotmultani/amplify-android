@@ -15,7 +15,8 @@
 
 package com.amplifyframework.auth.cognito.usecases
 
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.EngineException
 import com.amplifyframework.auth.cognito.exceptions.service.UserCancelledException
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthSignOutOptions
 import com.amplifyframework.auth.cognito.result.AWSCognitoAuthSignOutResult
@@ -135,7 +136,7 @@ class SignOutUseCaseTest {
         val deferred = backgroundScope.async { useCase.execute() }
         runCurrent()
 
-        val exception = UserCancelledException("failed", "test")
+        val exception = EngineException.UserCancelled("failed", "test")
         stateFlow.value = authState(authNState = AuthenticationState.SigningOut(SignOutState.Error(exception)))
         runCurrent()
 
@@ -143,7 +144,9 @@ class SignOutUseCaseTest {
 
         val result = deferred.await()
         val failed = result.shouldBeInstanceOf<AWSCognitoAuthSignOutResult.FailedSignOut>()
-        failed.exception shouldBe exception
+        val cancelled = failed.exception.shouldBeInstanceOf<UserCancelledException>()
+        cancelled.message shouldBe "failed"
+        cancelled.recoverySuggestion shouldBe "test"
     }
 
     @Test

@@ -15,14 +15,16 @@
 
 package com.amplifyframework.auth.cognito.usecases
 
-import com.amplifyframework.auth.cognito.AuthEnvironment
-import com.amplifyframework.auth.cognito.AuthStateMachine
-import com.amplifyframework.auth.cognito.helpers.WebAuthnHelper
-import com.amplifyframework.auth.cognito.requireIdentityProviderClient
+import com.amplifyframework.auth.cognito.AuthConfiguration
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.helpers.WebAuthnHelper
+import com.amplifyframework.auth.cognito.engine.requireIdentityProviderClient
 
 internal class AuthUseCaseFactory(
     private val authEnvironment: AuthEnvironment,
-    private val stateMachine: AuthStateMachine
+    private val stateMachine: AuthStateMachine,
+    private val authConfiguration: AuthConfiguration
 ) {
 
     fun fetchAuthSession() = FetchAuthSessionUseCase(stateMachine)
@@ -161,7 +163,7 @@ internal class AuthUseCaseFactory(
 
     fun signIn() = SignInUseCase(
         stateMachine = stateMachine,
-        configuration = authEnvironment.configuration
+        configuration = authConfiguration
     )
 
     fun confirmSignIn() = ConfirmSignInUseCase(stateMachine = stateMachine)
@@ -179,7 +181,7 @@ internal class AuthUseCaseFactory(
 
     fun webUiSignIn() = WebUiSignInUseCase(
         stateMachine = stateMachine,
-        configuration = authEnvironment.configuration
+        configuration = authConfiguration
     )
 
     fun webUISignInResponse() = WebUiSignInResponseUseCase(

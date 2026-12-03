@@ -25,11 +25,17 @@ android {
     namespace = "com.amplifyframework.auth.cognito.engine"
 }
 
-// The engine must not depend on :core, :core-kotlin, :aws-core, :aws-auth-plugins-core or :aws-auth-cognito.
+// The engine must not depend on :core-kotlin, :aws-auth-plugins-core or :aws-auth-cognito, and after PRs 5, 8b and
+// 8c not on :core or :aws-core either.
 dependencies {
     api(project(":annotations"))
     api(project(":foundation"))
     api(project(":foundation-bridge"))
+
+    // Temporary. Engine code still uses core auth types, core logging and AmplifyException until PRs 8b and 8c
+    // replace them, and setHttpEngine from aws-core until PR 5 moves it to foundation-bridge.
+    api(project(":core"))
+    implementation(project(":aws-core"))
 
     implementation(libs.kotlin.coroutines)
     implementation(libs.kotlin.serializationJson)

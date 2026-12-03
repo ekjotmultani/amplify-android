@@ -16,7 +16,7 @@
 package com.amplifyframework.auth.cognito.usecases
 
 import com.amplifyframework.auth.cognito.AWSCognitoAuthChannelEventName
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.result.AWSCognitoAuthSignOutResult
 import com.amplifyframework.auth.exceptions.InvalidStateException
 import com.amplifyframework.auth.plugins.core.AuthHubEventEmitter
@@ -52,6 +52,7 @@ internal class ClearFederationToIdentityPoolUseCase(
     private fun AuthState.isFederatedToIdentityPool(): Boolean {
         val authNState = this.authNState
         val authZState = this.authZState
+        val authZException = (authZState as? AuthorizationState.Error)?.exception
 
         return this is AuthState.Configured &&
             (
@@ -59,9 +60,8 @@ internal class ClearFederationToIdentityPoolUseCase(
                     authZState is AuthorizationState.SessionEstablished
                 ) ||
             (
-                authZState is AuthorizationState.Error &&
-                    authZState.exception is SessionError &&
-                    authZState.exception.amplifyCredential is AmplifyCredential.IdentityPoolFederated
+                authZException is SessionError &&
+                    authZException.amplifyCredential is AmplifyCredential.IdentityPoolFederated
                 )
     }
 }

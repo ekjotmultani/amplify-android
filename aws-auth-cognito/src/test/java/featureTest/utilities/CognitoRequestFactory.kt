@@ -22,8 +22,8 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.ForgotPasswordReque
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.GetTokensFromRefreshTokenRequest
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.InitiateAuthRequest
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.SignUpRequest
+import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
 import com.amplifyframework.auth.cognito.featuretest.ExpectationShapes
-import com.amplifyframework.auth.cognito.helpers.AuthHelper
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

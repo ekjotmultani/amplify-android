@@ -18,14 +18,14 @@ package com.amplifyframework.auth.cognito.usecases
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.ChallengeNameType
 import com.amplifyframework.auth.AuthChannelEventName
 import com.amplifyframework.auth.AuthFactorType
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidParameterException
-import com.amplifyframework.auth.cognito.helpers.getMFASetupTypeOrNull
-import com.amplifyframework.auth.cognito.helpers.getMFATypeOrNull
-import com.amplifyframework.auth.cognito.helpers.isMfaSetupSelectionChallenge
+import com.amplifyframework.auth.cognito.engine.helpers.getMFASetupTypeOrNull
+import com.amplifyframework.auth.cognito.engine.helpers.getMFATypeOrNull
+import com.amplifyframework.auth.cognito.engine.helpers.isMfaSetupSelectionChallenge
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthConfirmSignInOptions
-import com.amplifyframework.auth.cognito.options.AuthFlowType
-import com.amplifyframework.auth.cognito.requireAuthenticationState
+import com.amplifyframework.auth.cognito.engine.EngineAuthFlowType
+import com.amplifyframework.auth.cognito.engine.requireAuthenticationState
 import com.amplifyframework.auth.cognito.util.sendEventAndGetSignInResult
 import com.amplifyframework.auth.exceptions.InvalidStateException
 import com.amplifyframework.auth.options.AuthConfirmSignInOptions
@@ -165,7 +165,7 @@ internal class ConfirmSignInUseCase(
                             username = challengeState.challenge.username!!,
                             password = challengeResponse,
                             metadata = metadata,
-                            authFlowType = AuthFlowType.USER_AUTH,
+                            authFlowType = EngineAuthFlowType.USER_AUTH,
                             respondToAuthChallenge = AuthChallenge(
                                 challengeName = ChallengeNameType.SelectChallenge.value,
                                 username = challengeState.challenge.username,
@@ -182,7 +182,7 @@ internal class ConfirmSignInUseCase(
                             username = challengeState.challenge.username!!,
                             password = challengeResponse,
                             metadata = metadata,
-                            authFlowType = AuthFlowType.USER_AUTH,
+                            authFlowType = EngineAuthFlowType.USER_AUTH,
                             respondToAuthChallenge = AuthChallenge(
                                 challengeName = ChallengeNameType.SelectChallenge.value,
                                 username = challengeState.challenge.username,

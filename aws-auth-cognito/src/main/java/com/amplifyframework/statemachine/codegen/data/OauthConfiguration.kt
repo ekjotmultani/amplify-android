@@ -16,7 +16,7 @@
 package com.amplifyframework.statemachine.codegen.data
 
 import com.amplifyframework.annotations.InternalAmplifyApi
-import com.amplifyframework.auth.cognito.helpers.HostedUIHelper
+import com.amplifyframework.auth.cognito.engine.helpers.HostedUIHelper
 import org.json.JSONArray
 import org.json.JSONObject
 

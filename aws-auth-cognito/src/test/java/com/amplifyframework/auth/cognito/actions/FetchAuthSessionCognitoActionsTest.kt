@@ -20,10 +20,11 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderCl
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.AuthenticationResultType
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.GetTokensFromRefreshTokenResponse
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.NotAuthorizedException
-import com.amplifyframework.auth.cognito.AWSCognitoAuthService
-import com.amplifyframework.auth.cognito.AuthConfiguration
-import com.amplifyframework.auth.cognito.AuthEnvironment
-import com.amplifyframework.auth.cognito.StoreClientBehavior
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
+import com.amplifyframework.auth.cognito.engine.EngineConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineUserPoolConfiguration
+import com.amplifyframework.auth.cognito.engine.StoreClientBehavior
 import com.amplifyframework.auth.cognito.mockSignedInData
 import com.amplifyframework.auth.exceptions.SignedOutException
 import com.amplifyframework.logging.Logger
@@ -33,7 +34,6 @@ import com.amplifyframework.statemachine.codegen.data.AmplifyCredential
 import com.amplifyframework.statemachine.codegen.data.CognitoUserPoolTokens
 import com.amplifyframework.statemachine.codegen.data.CredentialType
 import com.amplifyframework.statemachine.codegen.data.DeviceMetadata
-import com.amplifyframework.statemachine.codegen.data.UserPoolConfiguration
 import com.amplifyframework.statemachine.codegen.events.AuthorizationEvent
 import com.amplifyframework.statemachine.codegen.events.FetchAuthSessionEvent
 import com.amplifyframework.statemachine.codegen.events.RefreshSessionEvent
@@ -55,17 +55,17 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class FetchAuthSessionCognitoActionsTest {
 
-    private val pool = mockk<UserPoolConfiguration> {
+    private val pool = mockk<EngineUserPoolConfiguration> {
         every { appClient } returns "client"
         every { appClientSecret } returns "secret"
         every { region } returns "us-east-1"
         every { poolId } returns "pool_id"
     }
-    private val configuration = mockk<AuthConfiguration> {
+    private val configuration = mockk<EngineConfiguration> {
         every { userPool } returns pool
         every { identityPool } returns null
     }
-    private val cognitoAuthService = mockk<AWSCognitoAuthService>()
+    private val cognitoAuthService = mockk<CognitoServiceClients>()
     private val credentialStoreClient = mockk<StoreClientBehavior> {
         coEvery { loadCredentials(any<CredentialType.Device>()) } returns AmplifyCredential.DeviceData(
             DeviceMetadata.Metadata(deviceKey = "device_key", deviceGroupKey = "device_group")
@@ -375,13 +375,13 @@ class FetchAuthSessionCognitoActionsTest {
 
     @Test
     fun `refreshUserPoolTokensAction works without client secret`() = runTest {
-        val poolWithoutSecret = mockk<UserPoolConfiguration> {
+        val poolWithoutSecret = mockk<EngineUserPoolConfiguration> {
             every { appClient } returns "client"
             every { appClientSecret } returns null
             every { region } returns "us-east-1"
             every { poolId } returns "pool_id"
         }
-        val configWithoutSecret = mockk<AuthConfiguration> {
+        val configWithoutSecret = mockk<EngineConfiguration> {
             every { userPool } returns poolWithoutSecret
             every { identityPool } returns null
         }

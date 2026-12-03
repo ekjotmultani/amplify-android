@@ -19,8 +19,8 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderCl
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.AuthenticationResultType
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.ChallengeNameType
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.RespondToAuthChallengeResponse
-import com.amplifyframework.auth.cognito.AuthEnvironment
-import com.amplifyframework.auth.cognito.helpers.WebAuthnHelper
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.helpers.WebAuthnHelper
 import com.amplifyframework.auth.cognito.testUtil.withAuthEvent
 import com.amplifyframework.auth.cognito.testUtil.withSignInEvent
 import com.amplifyframework.auth.cognito.testUtil.withWebAuthnEvent

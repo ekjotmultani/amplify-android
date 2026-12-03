@@ -15,7 +15,7 @@
 
 package com.amplifyframework.auth.cognito.usecases
 
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.testUtil.authState
 import com.amplifyframework.auth.cognito.testUtil.withDeleteEvent

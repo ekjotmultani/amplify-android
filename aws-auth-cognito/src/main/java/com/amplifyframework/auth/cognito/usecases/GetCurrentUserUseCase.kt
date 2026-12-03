@@ -16,8 +16,8 @@
 package com.amplifyframework.auth.cognito.usecases
 
 import com.amplifyframework.auth.AuthUser
-import com.amplifyframework.auth.cognito.AuthStateMachine
-import com.amplifyframework.auth.cognito.requireSignedInState
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 
 internal class GetCurrentUserUseCase(
     private val stateMachine: AuthStateMachine

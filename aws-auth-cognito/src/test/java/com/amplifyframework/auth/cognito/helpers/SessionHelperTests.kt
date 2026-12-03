@@ -15,6 +15,7 @@
 
 package com.amplifyframework.auth.cognito.helpers
 
+import com.amplifyframework.auth.cognito.engine.helpers.SessionHelper
 import com.amplifyframework.statemachine.codegen.data.AWSCredentials
 import com.amplifyframework.statemachine.codegen.data.CognitoUserPoolTokens
 import java.time.Instant

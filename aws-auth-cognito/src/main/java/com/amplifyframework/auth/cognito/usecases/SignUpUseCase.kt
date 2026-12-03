@@ -15,10 +15,10 @@
 
 package com.amplifyframework.auth.cognito.usecases
 
-import com.amplifyframework.auth.cognito.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthSignUpOptions
-import com.amplifyframework.auth.cognito.throwIfNotConfigured
 import com.amplifyframework.auth.cognito.toAuthException
+import com.amplifyframework.auth.cognito.util.throwIfNotConfigured
 import com.amplifyframework.auth.options.AuthSignUpOptions
 import com.amplifyframework.auth.result.AuthSignUpResult
 import com.amplifyframework.statemachine.codegen.data.SignUpData

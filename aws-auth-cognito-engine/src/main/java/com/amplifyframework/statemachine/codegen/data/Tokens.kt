@@ -66,7 +66,7 @@ abstract class Jwt {
         throw EngineException.Unknown("${e.localizedMessage ?: ""}, Invalid token")
     }
 
-    internal companion object {
+    companion object {
         private const val HEADER = 0
         private const val PAYLOAD = 1
         private const val SIGNATURE = 2
@@ -136,8 +136,10 @@ value class RefreshToken(val tokenValue: String) {
 
 @InternalAmplifyApi
 fun String?.asIdToken() = this?.let { IdToken(it) }
+
 @InternalAmplifyApi
 fun String?.asAccessToken() = this?.let { AccessToken(it) }
+
 @InternalAmplifyApi
 fun String?.asRefreshToken() = this?.let { RefreshToken(it) }
 

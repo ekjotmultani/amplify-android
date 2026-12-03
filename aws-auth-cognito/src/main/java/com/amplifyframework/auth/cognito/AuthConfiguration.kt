@@ -18,7 +18,7 @@ package com.amplifyframework.auth.cognito
 import androidx.annotation.IntRange
 import com.amplifyframework.annotations.InternalAmplifyApi
 import com.amplifyframework.auth.AuthUserAttributeKey
-import com.amplifyframework.auth.cognito.helpers.HostedUIHelper
+import com.amplifyframework.auth.cognito.engine.helpers.HostedUIHelper
 import com.amplifyframework.auth.cognito.options.AuthFlowType
 import com.amplifyframework.auth.exceptions.ConfigurationException
 import com.amplifyframework.core.configuration.AmplifyOutputsData

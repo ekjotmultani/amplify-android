@@ -19,10 +19,10 @@ import android.app.Activity
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.completeWebAuthnRegistration
 import aws.sdk.kotlin.services.cognitoidentityprovider.startWebAuthnRegistration
-import com.amplifyframework.auth.cognito.AuthStateMachine
-import com.amplifyframework.auth.cognito.helpers.WebAuthnHelper
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.helpers.WebAuthnHelper
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 import com.amplifyframework.auth.cognito.helpers.authLogger
-import com.amplifyframework.auth.cognito.requireSignedInState
 import com.amplifyframework.auth.options.AuthAssociateWebAuthnCredentialsOptions
 import com.amplifyframework.statemachine.util.mask
 import com.amplifyframework.util.JsonDocument

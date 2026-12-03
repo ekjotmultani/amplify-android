@@ -17,11 +17,11 @@ package com.amplifyframework.auth.cognito.usecases
 
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.getUser
-import com.amplifyframework.auth.cognito.AuthStateMachine
 import com.amplifyframework.auth.cognito.UserMFAPreference
-import com.amplifyframework.auth.cognito.helpers.getMFAType
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.helpers.getMFAType
+import com.amplifyframework.auth.cognito.engine.requireSignedInState
 import com.amplifyframework.auth.cognito.requireAccessToken
-import com.amplifyframework.auth.cognito.requireSignedInState
 
 internal class FetchMfaPreferenceUseCase(
     private val client: CognitoIdentityProviderClient,

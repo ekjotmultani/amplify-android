@@ -32,9 +32,16 @@ import com.amplifyframework.auth.AuthUser
 import com.amplifyframework.auth.AuthUserAttribute
 import com.amplifyframework.auth.AuthUserAttributeKey
 import com.amplifyframework.auth.TOTPSetupDetails
+import com.amplifyframework.auth.cognito.activities.CustomTabsManagerActivity
 import com.amplifyframework.auth.cognito.asf.UserContextDataProvider
+import com.amplifyframework.auth.cognito.engine.AuthEnvironment
+import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
+import com.amplifyframework.auth.cognito.engine.CredentialStoreClient
+import com.amplifyframework.auth.cognito.engine.EngineBridge
+import com.amplifyframework.auth.cognito.engine.HostedUIClient
+import com.amplifyframework.auth.cognito.engine.helpers.collectWhile
 import com.amplifyframework.auth.cognito.helpers.authLogger
-import com.amplifyframework.auth.cognito.helpers.collectWhile
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthVerifyTOTPSetupOptions
 import com.amplifyframework.auth.cognito.options.FederateToIdentityPoolOptions
 import com.amplifyframework.auth.cognito.result.FederateToIdentityPoolResult
@@ -168,14 +175,17 @@ class AWSCognitoAuthPlugin internal constructor(
     }
 
     private fun configure(configuration: AuthConfiguration, context: Context) {
-        val credentialStoreClient = CredentialStoreClient(configuration, context, logger)
+        val engineConfiguration = EngineBridge.toEngineConfiguration(configuration)
+        val credentialStoreClient = CredentialStoreClient(engineConfiguration, context, logger)
         val authEnvironment = AuthEnvironment(
             context,
-            configuration,
-            AWSCognitoAuthService.fromConfiguration(configuration),
+            engineConfiguration,
+            CognitoServiceClients.fromConfiguration(engineConfiguration),
             credentialStoreClient,
             configuration.userPool?.let { UserContextDataProvider(context, it.poolId!!, it.appClient!!) },
-            HostedUIClient.create(context, configuration.oauth, logger),
+            HostedUIClient.create(context, engineConfiguration.oauth, logger) { activityContext, customTabsIntent ->
+                CustomTabsManagerActivity.createStartIntent(activityContext, customTabsIntent)
+            },
             logger
         )
 
@@ -185,7 +195,7 @@ class AWSCognitoAuthPlugin internal constructor(
         this.authEnvironment = authEnvironment
         this.authStateMachine = authStateMachine
 
-        useCaseFactory = AuthUseCaseFactory(authEnvironment, authStateMachine)
+        useCaseFactory = AuthUseCaseFactory(authEnvironment, authStateMachine, configuration)
 
         logAuthStateChanges()
         configureAuthStates()
@@ -199,7 +209,7 @@ class AWSCognitoAuthPlugin internal constructor(
     }
 
     private fun configureAuthStates() {
-        authStateMachine.send(AuthEvent(AuthEvent.EventType.ConfigureAuth(authConfiguration)))
+        authStateMachine.send(AuthEvent(AuthEvent.EventType.ConfigureAuth(authEnvironment.configuration)))
     }
 
     private suspend fun suspendWhileConfiguring() {
@@ -506,7 +516,7 @@ class AWSCognitoAuthPlugin internal constructor(
         onError: Consumer<AuthException>
     ) = enqueue(onSuccess, onError) { useCaseFactory.deleteWebAuthnCredential().execute(credentialId, options) }
 
-    override fun getEscapeHatch() = authEnvironment.cognitoAuthService
+    override fun getEscapeHatch(): AWSCognitoAuthService = authEnvironment.cognitoAuthService.toAuthService()
 
     override fun getPluginKey() = AWS_COGNITO_AUTH_PLUGIN_KEY
 

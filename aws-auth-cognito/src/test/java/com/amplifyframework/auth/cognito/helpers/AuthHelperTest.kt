@@ -16,6 +16,7 @@
 package com.amplifyframework.auth.cognito.helpers
 
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.InitiateAuthResponse
+import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
 import com.amplifyframework.auth.cognito.testUtil.authenticationResult
 import com.amplifyframework.statemachine.codegen.data.ChallengeParameter
 import io.kotest.matchers.shouldBe

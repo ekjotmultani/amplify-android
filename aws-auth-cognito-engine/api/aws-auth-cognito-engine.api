@@ -6,3 +6,470 @@ public final class com/amplifyframework/auth/cognito/engine/BuildConfig {
 	public fun <init> ()V
 }
 
+public final class com/amplifyframework/auth/cognito/engine/EngineException$Unknown : com/amplifyframework/auth/cognito/engine/EngineException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/amplifyframework/statemachine/Action$Companion {
+	public final fun basic (Ljava/lang/String;Lkotlin/jvm/functions/Function3;)Lcom/amplifyframework/statemachine/BasicAction;
+	public final fun invoke (Ljava/lang/String;Lkotlin/jvm/functions/Function3;)Lcom/amplifyframework/statemachine/Action;
+	public final fun invoke (Ljava/lang/String;Lkotlin/jvm/functions/Function4;)Lcom/amplifyframework/statemachine/Action;
+	public static synthetic fun invoke$default (Lcom/amplifyframework/statemachine/Action$Companion;Ljava/lang/String;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/Action;
+	public static synthetic fun invoke$default (Lcom/amplifyframework/statemachine/Action$Companion;Ljava/lang/String;Lkotlin/jvm/functions/Function4;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/Action;
+}
+
+public final class com/amplifyframework/statemachine/LoggingStateMachineResolver$Companion {
+	public final fun makeDefaultLogger ()Ljava/util/logging/Logger;
+}
+
+public final class com/amplifyframework/statemachine/StateResolution$Companion {
+	public final fun from (Lcom/amplifyframework/statemachine/State;)Lcom/amplifyframework/statemachine/StateResolution;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/AWSCredentials$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AWSCredentials$Companion {
+	public final fun getEmpty ()Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AccessToken$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice : com/amplifyframework/statemachine/codegen/data/AmplifyCredential {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice;Ljava/lang/String;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$ASFDevice$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData : com/amplifyframework/statemachine/codegen/data/AmplifyCredential, com/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceMetaDataTypeCredential {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData$Companion;
+	public fun <init> (Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata;)V
+	public final fun component1 ()Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata;
+	public final fun copy (Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData;Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDeviceMetadata ()Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceData$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$DeviceMetaDataTypeCredential {
+	public abstract fun getDeviceMetadata ()Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$Empty : com/amplifyframework/statemachine/codegen/data/AmplifyCredential {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$Empty;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool : com/amplifyframework/statemachine/codegen/data/AmplifyCredential, com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolTypeCredential {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public final fun copy (Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool;Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCredentials ()Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public fun getIdentityId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPool$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated : com/amplifyframework/statemachine/codegen/data/AmplifyCredential, com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolTypeCredential {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated$Companion;
+	public fun <init> (Lcom/amplifyframework/statemachine/codegen/data/FederatedToken;Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;)V
+	public final fun component1 ()Lcom/amplifyframework/statemachine/codegen/data/FederatedToken;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public final fun copy (Lcom/amplifyframework/statemachine/codegen/data/FederatedToken;Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated;Lcom/amplifyframework/statemachine/codegen/data/FederatedToken;Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCredentials ()Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public final fun getFederatedToken ()Lcom/amplifyframework/statemachine/codegen/data/FederatedToken;
+	public fun getIdentityId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolFederated$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolTypeCredential {
+	public abstract fun getCredentials ()Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public abstract fun getIdentityId ()Ljava/lang/String;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool : com/amplifyframework/statemachine/codegen/data/AmplifyCredential, com/amplifyframework/statemachine/codegen/data/AmplifyCredential$IdentityPoolTypeCredential, com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPoolTypeCredential {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool$Companion;
+	public fun <init> (Lcom/amplifyframework/statemachine/codegen/data/SignedInData;Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;)V
+	public final fun component1 ()Lcom/amplifyframework/statemachine/codegen/data/SignedInData;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public final fun copy (Lcom/amplifyframework/statemachine/codegen/data/SignedInData;Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool;Lcom/amplifyframework/statemachine/codegen/data/SignedInData;Ljava/lang/String;Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCredentials ()Lcom/amplifyframework/statemachine/codegen/data/AWSCredentials;
+	public fun getIdentityId ()Ljava/lang/String;
+	public fun getSignedInData ()Lcom/amplifyframework/statemachine/codegen/data/SignedInData;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserAndIdentityPool$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool : com/amplifyframework/statemachine/codegen/data/AmplifyCredential, com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPoolTypeCredential {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool$Companion;
+	public fun <init> (Lcom/amplifyframework/statemachine/codegen/data/SignedInData;)V
+	public final fun component1 ()Lcom/amplifyframework/statemachine/codegen/data/SignedInData;
+	public final fun copy (Lcom/amplifyframework/statemachine/codegen/data/SignedInData;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool;Lcom/amplifyframework/statemachine/codegen/data/SignedInData;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getSignedInData ()Lcom/amplifyframework/statemachine/codegen/data/SignedInData;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPool$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/amplifyframework/statemachine/codegen/data/AmplifyCredential$UserPoolTypeCredential {
+	public abstract fun getSignedInData ()Lcom/amplifyframework/statemachine/codegen/data/SignedInData;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/AuthChallenge$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/AuthChallenge$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/AuthChallenge;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/AuthChallenge;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/AuthChallenge$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/CognitoUserPoolTokens$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/CognitoUserPoolTokens$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/CognitoUserPoolTokens;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/CognitoUserPoolTokens;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/CognitoUserPoolTokens$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/CredentialType$ASF : com/amplifyframework/statemachine/codegen/data/CredentialType {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/CredentialType$ASF;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/CredentialType$Amplify : com/amplifyframework/statemachine/codegen/data/CredentialType {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/CredentialType$Amplify;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/CredentialType$Device : com/amplifyframework/statemachine/codegen/data/CredentialType {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/amplifyframework/statemachine/codegen/data/CredentialType$Device;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/CredentialType$Device;Ljava/lang/String;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/CredentialType$Device;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUsername ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/DeviceMetadata$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/DeviceMetadata$Empty : com/amplifyframework/statemachine/codegen/data/DeviceMetadata {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata$Empty;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata : com/amplifyframework/statemachine/codegen/data/DeviceMetadata {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDeviceGroupKey ()Ljava/lang/String;
+	public final fun getDeviceKey ()Ljava/lang/String;
+	public final fun getDeviceSecret ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/DeviceMetadata$Metadata$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/FederatedToken$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/FederatedToken$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/FederatedToken;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/FederatedToken;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/FederatedToken$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/IdToken$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/Jwt$Claim : java/lang/Enum {
+	public static final field CognitoUsername Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static final field Email Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static final field Expiration Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static final field PhoneNumber Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static final field PreferredUsername Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static final field TokenRevocationId Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static final field UserSub Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static final field Username Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getKey ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+	public static fun values ()[Lcom/amplifyframework/statemachine/codegen/data/Jwt$Claim;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/RefreshToken$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased : com/amplifyframework/statemachine/codegen/data/SignInMethod {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$Companion;
+	public fun <init> (Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;)V
+	public final fun component1 ()Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+	public final fun copy (Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;)Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased;Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthType ()Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType : java/lang/Enum {
+	public static final field CUSTOM_AUTH Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+	public static final field UNKNOWN Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+	public static final field USER_AUTH Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+	public static final field USER_PASSWORD_AUTH Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+	public static final field USER_SRP_AUTH Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+	public static fun values ()[Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$AuthType;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/SignInMethod$ApiBased$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/SignInMethod$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI : com/amplifyframework/statemachine/codegen/data/SignInMethod {
+	public static final field Companion Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI;
+	public static synthetic fun copy$default (Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI;Ljava/lang/String;ILjava/lang/Object;)Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBrowserPackage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/SignInMethod$HostedUI$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/SignedInData$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/SignedInData$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/SignedInData;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/SignedInData;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/SignedInData$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final synthetic class com/amplifyframework/statemachine/codegen/data/SignedOutData$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/amplifyframework/statemachine/codegen/data/SignedOutData$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/amplifyframework/statemachine/codegen/data/SignedOutData;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/amplifyframework/statemachine/codegen/data/SignedOutData;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/amplifyframework/statemachine/codegen/data/SignedOutData$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+

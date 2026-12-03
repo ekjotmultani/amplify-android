@@ -55,6 +55,7 @@ internal object AuthorizationCognitoActions : AuthorizationActions {
     override fun initializeFetchAuthSession(signedInData: SignedInData) =
         Action<AuthEnvironment>("InitFetchAuthSession") { id, dispatcher ->
             logger.verbose("$id Starting execution")
+            val idToken = signedInData.cognitoUserPoolTokens.idToken
             val evt = when {
                 configuration.userPool?.poolId == null -> AuthorizationEvent(
                     AuthorizationEvent.EventType.ThrowError(
@@ -72,7 +73,7 @@ internal object AuthorizationCognitoActions : AuthorizationActions {
                         )
                     )
                 )
-                signedInData.cognitoUserPoolTokens.idToken == null -> AuthorizationEvent(
+                idToken == null -> AuthorizationEvent(
                     AuthorizationEvent.EventType.ThrowError(
                         ConfigurationException(
                             "Identity token is null.",
@@ -84,7 +85,7 @@ internal object AuthorizationCognitoActions : AuthorizationActions {
                     val logins = LoginsMapProvider.CognitoUserPoolLogins(
                         configuration.userPool.region,
                         configuration.userPool.poolId,
-                        signedInData.cognitoUserPoolTokens.idToken
+                        idToken
                     )
                     FetchAuthSessionEvent(FetchAuthSessionEvent.EventType.FetchIdentity(logins))
                 }

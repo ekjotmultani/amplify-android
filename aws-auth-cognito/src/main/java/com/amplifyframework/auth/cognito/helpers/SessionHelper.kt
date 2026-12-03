@@ -27,12 +27,14 @@ internal object SessionHelper {
      */
     fun isValidTokens(userPoolTokens: CognitoUserPoolTokens): Boolean {
         val currentTimeStamp = Instant.now()
+        val idToken = userPoolTokens.idToken
+        val accessToken = userPoolTokens.accessToken
         return when {
-            userPoolTokens.idToken == null -> false
-            userPoolTokens.accessToken == null -> false
+            idToken == null -> false
+            accessToken == null -> false
             else ->
-                currentTimeStamp < userPoolTokens.idToken.expiration &&
-                    currentTimeStamp < userPoolTokens.accessToken.expiration
+                currentTimeStamp < idToken.expiration &&
+                    currentTimeStamp < accessToken.expiration
         }
     }
 

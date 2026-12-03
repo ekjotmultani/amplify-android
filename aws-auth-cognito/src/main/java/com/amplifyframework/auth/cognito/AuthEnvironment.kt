@@ -99,13 +99,14 @@ internal class AuthEnvironment internal constructor(
         if (asfDevice == null) {
             logger.warn("loadCredentials returned unexpected AmplifyCredential Type.")
         }
-        val deviceId = if (asfDevice?.id == null) {
+        val storedId = asfDevice?.id
+        val deviceId = if (storedId == null) {
             val newDeviceId = "${UUID.randomUUID()}:${Date().time}"
             val newASFDevice = AmplifyCredential.ASFDevice(newDeviceId)
             credentialStoreClient.storeCredentials(CredentialType.ASF, newASFDevice)
             newDeviceId
         } else {
-            asfDevice.id
+            storedId
         }
 
         return userContextDataProvider?.getEncodedContextData(username, deviceId)

@@ -36,6 +36,7 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.UserNotFoundExcepti
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.UsernameExistsException
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.WebAuthnNotEnabledException
 import com.amplifyframework.auth.AuthException
+import com.amplifyframework.auth.cognito.engine.EngineException
 import com.amplifyframework.auth.cognito.exceptions.service.CodeExpiredException
 import com.amplifyframework.auth.cognito.exceptions.service.FailedAttemptsLimitExceededException
 import com.amplifyframework.auth.cognito.exceptions.service.MFAMethodNotFoundException
@@ -47,6 +48,8 @@ import com.amplifyframework.auth.exceptions.UnknownException
  */
 internal fun Exception.toAuthException(fallbackMessage: String) = when (this) {
     is AuthException -> this
+    // PR 7: the engine exception maps back to the Amplify type and message it replaced.
+    is EngineException.Unknown -> UnknownException(message ?: "", cause)
     is UserNotFoundException -> com.amplifyframework.auth.cognito.exceptions.service.UserNotFoundException(
         this
     )

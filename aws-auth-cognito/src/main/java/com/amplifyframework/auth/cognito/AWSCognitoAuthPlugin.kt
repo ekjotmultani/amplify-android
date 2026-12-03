@@ -34,11 +34,11 @@ import com.amplifyframework.auth.AuthUserAttributeKey
 import com.amplifyframework.auth.TOTPSetupDetails
 import com.amplifyframework.auth.cognito.activities.CustomTabsManagerActivity
 import com.amplifyframework.auth.cognito.asf.UserContextDataProvider
+import com.amplifyframework.auth.cognito.bridge.EngineBridge
 import com.amplifyframework.auth.cognito.engine.AuthEnvironment
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
 import com.amplifyframework.auth.cognito.engine.CredentialStoreClient
-import com.amplifyframework.auth.cognito.engine.EngineBridge
 import com.amplifyframework.auth.cognito.engine.HostedUIClient
 import com.amplifyframework.auth.cognito.engine.helpers.collectWhile
 import com.amplifyframework.auth.cognito.helpers.authLogger

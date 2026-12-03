@@ -19,13 +19,14 @@ Each commit is one planned PR, in the planned order. PR numbers are those of the
 | `refactor(auth): move auth state machine, actions and helpers to the engine` | 9 | Moves `actions/`, `asf/`, `data/`, 16 helpers, states, events, errors, `AuthEnvironment`, `AuthStateMachine`, `CredentialStoreClient`, `HostedUIClient` and `CognitoExtensions` (109 files). Adds `EngineConfiguration`, `EngineAuthFlowType`, `EngineWebUIPrompt` and `CognitoServiceClients` (SDK client construction). `HostedUIClient` takes an intent factory for `CustomTabsManagerActivity` | Yes |
 | `refactor(auth): add CognitoAuthEngine with signIn and fetchAuthSession` | 10 | `CognitoAuthEngine` with `signIn` and `fetchAuthSession`. `SignInUseCase` and `FetchAuthSessionUseCase` reduced to type mapping and Hub | Yes |
 | `docs: add engine structure notes` | | This file | Yes |
+| `refactor(auth): move EngineBridge to its own plugin package` | 8a | Moves `EngineBridge` from `auth.cognito.engine` to `auth.cognito.bridge`, so the engine package is not split between the modules | Yes |
 
 ## Module layout at the last commit
 
 | Module | Contents |
 |---|---|
 | `aws-auth-cognito-engine` | 142 Kotlin files. Packages `com.amplifyframework.statemachine.**`, `com.amplifyframework.auth.cognito.actions`, `.asf`, `.data`, `.engine`, `.engine.helpers`, `.engine.util` |
-| `aws-auth-cognito` | Plugin class, use cases, public options, results, exceptions, activities, `AuthConfiguration`, `AWSCognitoAuthService`, `EngineBridge`, `FlutterFactory`, `AuthLogger`, `HostedUIOptionsMapper`, `StateMachineExtensions` |
+| `aws-auth-cognito` | Plugin class, use cases, public options, results, exceptions, activities, `AuthConfiguration`, `AWSCognitoAuthService`, `EngineBridge` (in `auth.cognito.bridge`), `FlutterFactory`, `AuthLogger`, `HostedUIOptionsMapper`, `StateMachineExtensions` |
 
 Engine-bound files from the plugin's root, `helpers` and `util` packages moved to `auth.cognito.engine`, `auth.cognito.engine.helpers` and `auth.cognito.engine.util`. Files in `actions`, `asf`, `data` and `statemachine` kept their packages.
 
@@ -57,7 +58,7 @@ Engine-bound files from the plugin's root, `helpers` and `util` packages moved t
 
 ### Differences from the plan, for review
 
-- **Split package `auth.cognito.engine`.** The plan puts `EngineBridge` in the plugin at `auth/cognito/engine/EngineBridge.kt` and also moves engine root files to the `auth.cognito.engine` package. Both are followed here, so `auth.cognito.engine` is split between the two modules, which gate G9 forbids. Either `EngineBridge` moves to another plugin package or G9 allows this package too.
+- **`EngineBridge` lives in the plugin package `auth.cognito.bridge`,** not `auth.cognito.engine`, so that the engine package is not split between the two modules. The only package in both modules is `statemachine.codegen.data`, which holds the three configuration classes the plugin keeps.
 - **Additions not in the plan's tables:** `EngineException.AlreadySignedIn` (sign-in's `SignedInException`), `CognitoAuthEngine.PriorStateError` (keeps sign-in's "Sign in failed." fallback message when the state machine is already in an error state), `EngineSession.isCredentialError` (keeps the `InvalidAccountTypeException` wrap for authorization errors), `CognitoServiceClients` (the engine-side SDK clients that the public `AWSCognitoAuthService` now wraps), and `KeyedMutex`.
 - `AmplifyCredential.isValid()` moved to the engine (`CredentialValidity.kt`), so tests that stub it now name `com.amplifyframework.auth.cognito.engine.CredentialValidityKt`.
 - The engine `.api` file is 3,686 lines at the last commit, because every moved declaration is public while the move is in progress. Top-level `@InternalAmplifyApi` declarations are already excluded; the file lists nested classes, companions and generated serializers.

@@ -36,7 +36,7 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.UserNotFoundExcepti
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.UsernameExistsException
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.WebAuthnNotEnabledException
 import com.amplifyframework.auth.AuthException
-import com.amplifyframework.auth.cognito.engine.EngineBridge
+import com.amplifyframework.auth.cognito.bridge.EngineBridge
 import com.amplifyframework.auth.cognito.engine.EngineException
 import com.amplifyframework.auth.cognito.exceptions.service.CodeExpiredException
 import com.amplifyframework.auth.cognito.exceptions.service.FailedAttemptsLimitExceededException

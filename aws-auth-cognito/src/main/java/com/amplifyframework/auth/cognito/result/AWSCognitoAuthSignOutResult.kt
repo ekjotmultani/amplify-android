@@ -16,7 +16,7 @@
 package com.amplifyframework.auth.cognito.result
 
 import com.amplifyframework.auth.AuthException
-import com.amplifyframework.auth.cognito.engine.EngineBridge
+import com.amplifyframework.auth.cognito.bridge.EngineBridge
 import com.amplifyframework.auth.cognito.exceptions.service.GlobalSignOutException
 import com.amplifyframework.auth.cognito.exceptions.service.RevokeTokenException
 import com.amplifyframework.auth.result.AuthSignOutResult

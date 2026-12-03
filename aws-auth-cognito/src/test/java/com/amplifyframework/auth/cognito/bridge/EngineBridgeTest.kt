@@ -13,8 +13,9 @@
  * permissions and limitations under the License.
  */
 
-package com.amplifyframework.auth.cognito.engine
+package com.amplifyframework.auth.cognito.bridge
 
+import com.amplifyframework.auth.cognito.engine.EngineException
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.service.ParseTokenException
 import com.amplifyframework.auth.cognito.exceptions.service.UserCancelledException

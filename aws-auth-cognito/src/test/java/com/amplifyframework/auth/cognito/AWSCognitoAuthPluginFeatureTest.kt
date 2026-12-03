@@ -17,11 +17,11 @@ package com.amplifyframework.auth.cognito
 
 import aws.sdk.kotlin.services.cognitoidentity.CognitoIdentityClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
+import com.amplifyframework.auth.cognito.bridge.EngineBridge
 import com.amplifyframework.auth.cognito.engine.AuthEnvironment
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
 import com.amplifyframework.auth.cognito.engine.CredentialStoreClient
-import com.amplifyframework.auth.cognito.engine.EngineBridge
 import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
 import com.amplifyframework.auth.cognito.engine.isValid
 import com.amplifyframework.auth.cognito.featuretest.AuthAPI

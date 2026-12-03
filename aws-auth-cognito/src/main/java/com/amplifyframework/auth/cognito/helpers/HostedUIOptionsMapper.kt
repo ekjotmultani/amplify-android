@@ -17,7 +17,7 @@ package com.amplifyframework.auth.cognito.helpers
 
 import android.app.Activity
 import com.amplifyframework.auth.AuthProvider
-import com.amplifyframework.auth.cognito.engine.EngineBridge
+import com.amplifyframework.auth.cognito.bridge.EngineBridge
 import com.amplifyframework.auth.cognito.options.AWSCognitoAuthWebUISignInOptions
 import com.amplifyframework.auth.options.AuthWebUISignInOptions
 import com.amplifyframework.statemachine.codegen.data.HostedUIOptions

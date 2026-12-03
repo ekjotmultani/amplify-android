@@ -13,11 +13,18 @@
  * permissions and limitations under the License.
  */
 
-package com.amplifyframework.auth.cognito.engine
+package com.amplifyframework.auth.cognito.bridge
 
 import com.amplifyframework.AmplifyException
 import com.amplifyframework.auth.AuthException
 import com.amplifyframework.auth.cognito.AuthConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineAuthFlowType
+import com.amplifyframework.auth.cognito.engine.EngineConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineException
+import com.amplifyframework.auth.cognito.engine.EngineIdentityPoolConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineOauthConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineUserPoolConfiguration
+import com.amplifyframework.auth.cognito.engine.EngineWebUIPrompt
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidOauthConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.exceptions.invalidstate.SignedInException

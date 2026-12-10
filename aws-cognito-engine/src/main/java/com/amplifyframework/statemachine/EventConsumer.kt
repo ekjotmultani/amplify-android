@@ -16,6 +16,7 @@ package com.amplifyframework.statemachine
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.launch
 
 /**
@@ -24,17 +25,20 @@ import kotlinx.coroutines.launch
  * [send] never suspends or blocks: items wait in an unlimited channel. Because one coroutine reads the channel and
  * calls [handler] in a loop, an item is fully handled before the next one starts, even if [handler] suspends. After
  * [close], items already queued are not handled and new items are dropped. Cancelling [scope] also stops the
- * consumer.
+ * consumer. Each item that is queued but never handled is passed to [onUndelivered], so a caller waiting on it can
+ * be released.
  */
 internal class EventConsumer<T : Any>(
     scope: CoroutineScope,
+    onUndelivered: (T) -> Unit = {},
     private val handler: suspend (T) -> Unit
 ) {
-    private val channel = Channel<T>(Channel.UNLIMITED)
+    private val channel = Channel<T>(Channel.UNLIMITED, onUndeliveredElement = onUndelivered)
 
     init {
         scope.launch {
-            for (item in channel) {
+            // consumeEach cancels the channel if this coroutine ends, so no queued item is left without a reader.
+            channel.consumeEach { item ->
                 handler(item)
             }
         }

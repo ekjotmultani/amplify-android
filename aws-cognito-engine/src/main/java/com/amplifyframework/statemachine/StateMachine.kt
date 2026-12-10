@@ -16,6 +16,7 @@
 package com.amplifyframework.statemachine
 
 import com.amplifyframework.annotations.InternalAmplifyApi
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,8 +36,8 @@ import kotlinx.coroutines.flow.asSharedFlow
  *
  * Events are processed by a single consumer coroutine that reads them from an unlimited channel ([EventConsumer]), one
  * event at a time and in the order they were sent. Processing an event finishes before the next one starts, even if
- * it suspends. The machine owns no thread: the consumer and the actions run on [dispatcherQueue], shared with other
- * machines.
+ * it suspends. [getCurrentState] goes through the same channel, so a read sees every event sent before it. The machine
+ * owns no thread: the consumer and the actions run on [dispatcherQueue], shared with other machines.
  *
  * @implements EventDispatcher
  * @param resolver responsible for mutating state based on incoming events
@@ -71,15 +72,31 @@ open class StateMachine<StateType : State, EnvironmentType : Environment>(
 
     private val executor: EffectExecutor = executor ?: ConcurrentEffectExecutor(stateMachineScope)
 
-    // Events waiting to be processed, in the order they were sent.
-    private val events = EventConsumer<StateMachineEvent>(stateMachineScope) { process(it) }
+    // Events and state reads waiting to be handled, in the order they were sent.
+    private val messages = EventConsumer<Message<StateType>>(
+        scope = stateMachineScope,
+        onUndelivered = { message -> if (message is Message.Read) message.result.complete(currentState()) }
+    ) { message ->
+        when (message) {
+            is Message.Event -> process(message.event)
+            is Message.Read -> message.result.complete(currentState())
+        }
+    }
+
+    private sealed interface Message<S> {
+        class Event<S>(val event: StateMachineEvent) : Message<S>
+        class Read<S>(val result: CompletableDeferred<S>) : Message<S>
+    }
 
     /**
-     * Get the current state. Only the consumer writes the state, so reading the latest emitted value needs no
-     * dispatch.
+     * Get the current state, after every event sent before this call has been processed. After [close], returns the
+     * last state without waiting.
      */
-    @Suppress("RedundantSuspendModifier")
-    suspend fun getCurrentState(): StateType = currentState()
+    suspend fun getCurrentState(): StateType {
+        val read = Message.Read<StateType>(CompletableDeferred())
+        if (!messages.send(read)) return currentState()
+        return read.result.await()
+    }
 
     private fun currentState(): StateType = _state.replayCache.first()
 
@@ -91,7 +108,7 @@ open class StateMachine<StateType : State, EnvironmentType : Environment>(
      * Stop processing events and cancel running actions. Events sent after this are dropped.
      */
     fun close() {
-        events.close()
+        messages.close()
         stateMachineScope.cancel()
     }
 
@@ -101,7 +118,7 @@ open class StateMachine<StateType : State, EnvironmentType : Environment>(
      * @param event event to send to the system
      */
     override fun send(event: StateMachineEvent) {
-        events.send(event)
+        messages.send(Message.Event(event))
     }
 
     /**

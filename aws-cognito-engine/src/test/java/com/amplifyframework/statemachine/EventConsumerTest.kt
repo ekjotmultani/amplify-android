@@ -129,4 +129,26 @@ class EventConsumerTest {
 
         handled.toList() shouldBe listOf(0)
     }
+
+    @Test
+    fun `items left in the queue at close are passed to onUndelivered`() = runBlocking<Unit> {
+        val undelivered = Collections.synchronizedList(mutableListOf<Int>())
+        val firstStarted = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val consumer = EventConsumer<Int>(scope, onUndelivered = { undelivered += it }) {
+            if (it == 0) {
+                firstStarted.complete(Unit)
+                release.await()
+            }
+        }
+
+        consumer.send(0)
+        consumer.send(1)
+        consumer.send(2)
+        withTimeout(5_000) { firstStarted.await() }
+        consumer.close()
+        release.complete(Unit)
+
+        undelivered.toSet() shouldBe setOf(1, 2)
+    }
 }

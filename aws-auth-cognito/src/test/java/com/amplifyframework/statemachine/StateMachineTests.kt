@@ -68,8 +68,8 @@ class StateMachineTests {
         val testMachine = CounterStateMachine.logging()
         val increment = Counter.Event("1", Counter.Event.EventType.Increment)
         testMachine.send(increment)
-        testMachine.awaitValue(1)
-        testMachine.getCurrentState().value shouldBe 1
+        val state = testMachine.getCurrentState()
+        state.value shouldBe 1
     }
 
     @Test
@@ -78,8 +78,8 @@ class StateMachineTests {
         val increment = Counter.Event("1", Counter.Event.EventType.Increment)
         for (i in 1..10) {
             testMachine.send(increment)
-            testMachine.awaitValue(i)
-            testMachine.getCurrentState().value shouldBe i
+            val state = testMachine.getCurrentState()
+            state.value shouldBe i
         }
     }
 
@@ -157,6 +157,44 @@ class StateMachineTests {
         finished.count shouldBe 1
         Thread.sleep(200)
         finished.count shouldBe 1
+    }
+
+    @Test
+    fun `a read after send sees the state of every event sent before it`() {
+        val testMachine = CounterStateMachine()
+        runBlocking {
+            withTimeout(10_000) {
+                repeat(2_000) { i ->
+                    testMachine.send(Counter.Event("$i", Counter.Event.EventType.Increment))
+                    testMachine.getCurrentState().value shouldBe i + 1
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a read after an event sent by an action on another thread sees that event`() {
+        val testMachine = CounterStateMachine()
+        val sent = CountDownLatch(1)
+        val action = BasicAction("send") { dispatcher, _ ->
+            dispatcher.send(Counter.Event("from-action", Counter.Event.EventType.Set(100)))
+            sent.countDown()
+        }
+        testMachine.send(Counter.Event("1", Counter.Event.EventType.IncrementAndDoActions(listOf(action))))
+        sent.await(timeout) shouldBe true
+
+        runBlocking { withTimeout(5_000) { testMachine.getCurrentState().value shouldBe 100 } }
+    }
+
+    @Test
+    fun `a read after close returns the last state`() {
+        val testMachine = CounterStateMachine()
+        testMachine.send(Counter.Event("1", Counter.Event.EventType.Increment))
+        runBlocking { withTimeout(5_000) { testMachine.getCurrentState().value shouldBe 1 } }
+
+        testMachine.close()
+
+        runBlocking { withTimeout(5_000) { testMachine.getCurrentState().value shouldBe 1 } }
     }
 
     private suspend fun CounterStateMachine.awaitValue(value: Int) = state.first { it.value == value }

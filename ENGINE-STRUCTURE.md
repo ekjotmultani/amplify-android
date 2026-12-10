@@ -22,11 +22,12 @@ Each commit belongs to one planned PR. PR numbers are those of the plan. The fir
 | `refactor(auth): move EngineBridge to its own plugin package` | 8a | Moves `EngineBridge` from `auth.cognito.engine` to `auth.cognito.bridge`, so the engine package is not split between the modules | Yes |
 | `refactor(auth): rename the engine module to aws-cognito-engine` | 6 | Renames the module directory, Gradle project, POM artifact id, `.api` file and references | Yes |
 | `refactor(auth): depend on the engine with implementation instead of api` | 6 | The plugin declares `implementation(project(":aws-cognito-engine"))`, and the `strictly` constraint moves to `implementation` too. No public or `@InternalAmplifyApi` plugin signature names an engine type, so apps and the Authenticator do not see engine classes at compile time. The plugin's `.api` file is unchanged | Yes |
-| `fix(auth): process state machine events with one consumer per machine` | 4 | Replaces `limitedParallelism(1)` with `EventConsumer`: one coroutine per machine on `Dispatchers.Default` reads an unlimited `Channel`, so events are handled one at a time, in the order sent, even if handling suspends. `send` is `trySend`. `getCurrentState()` reads the shared flow's replay cache. `close()` closes the channel and cancels the machine's scope. Actions launch in that scope instead of `GlobalScope` | Yes |
+| `fix(auth): process state machine events with one consumer per machine` | 4 | Replaces `limitedParallelism(1)` with `EventConsumer`: one coroutine per machine on `Dispatchers.Default` reads an unlimited `Channel`, so events are handled one at a time, in the order sent, even if handling suspends. `send` is `trySend`. `close()` closes the channel and cancels the machine's scope. Actions launch in that scope instead of `GlobalScope` | Yes |
+| `fix(auth): read the state machine's state through its event queue` | 4 | `getCurrentState()` sends a read message through the same channel and waits for the consumer to answer it, so a read sees every event sent before it, as on the single thread before. A read queued at `close()` returns the last state | Yes |
 | `refactor(auth): pass one foundation logger to the engine` | 8c | `AuthEnvironment`, `CredentialStoreClient` and `HostedUIClient` take `foundation`'s `Logger`. The plugin passes `EngineLogger`, which forwards to its `authLogger()`. `WebAuthnHelper`, `AssociateWebAuthnCredentialUseCase` and `WebUiSignInResponseUseCase` log through that logger instead of creating their own | Yes |
 | `refactor(auth): move the use cases with no Amplify types, and the use case factory, to the engine` | 10a | `CognitoAuthEngine` becomes the use case factory plus `configure()` and `close()`. `UpdatePasswordUseCase` and `RememberDeviceUseCase` move unchanged, with their tests, to `auth.cognito.engine.usecases`; the plugin calls them directly. They compose the engine `FetchAuthSessionUseCase`, which this commit adds from the earlier engine function. The plugin closes the previous engine on re-configure | Yes |
-| `refactor(auth): add the engine SignInUseCase with engine options and an explicit in-progress policy` | 10b | Engine `SignInUseCase` with `EngineSignInOptions` and `SignInInProgressPolicy` (default `CancelInProgress`, today's behaviour). The plugin `SignInUseCase` and `FetchAuthSessionUseCase` keep their names and only convert options in, results and errors out, and publish Hub events. New mapping tests for both | Yes |
-| `test(auth): compare the aws-core and kotlinx JSON serializers used for WebAuthn` | 10b | Adds the engine's kotlinx replacement for `Document.toJsonString` and `JsonDocument`, and a test that runs both on a value containing a quote and a backslash | Yes |
+| `refactor(auth): add the engine SignInUseCase with engine options and an explicit in-progress policy` | 10c | Engine `SignInUseCase` with `EngineSignInOptions` and `SignInInProgressPolicy` (default `CancelInProgress`, today's behaviour). The plugin `SignInUseCase` and `FetchAuthSessionUseCase` keep their names and only convert options in, results and errors out, and publish Hub events. New mapping tests for both | Yes |
+| `test(auth): compare the aws-core and kotlinx JSON serializers used for WebAuthn` | 10d | Adds the engine's kotlinx replacement for `Document.toJsonString` and `JsonDocument`, and a test that runs both on a value containing a quote and a backslash | Yes |
 
 ## Module layout at the last commit
 
@@ -51,7 +52,7 @@ Engine-bound files from the plugin's root, `helpers` and `util` packages moved t
 
 - **PR 8a sites.** Only the plugin-owned exceptions that engine code threw (`InvalidUserPoolConfigurationException`, `InvalidOauthConfigurationException`, `CodeValidationException`, `ParseTokenException`, `InvalidGrantException`, `InvalidParameterException`, `UserCancelledException`, the four WebAuthn exceptions) are replaced by `EngineException` cases, because the engine cannot see plugin types. The core auth exceptions (`ServiceException`, `InvalidStateException`, `SignedOutException` and others) are still thrown by engine code. Each such import is tagged `// PR 8a: replaced by EngineException.Xxx`.
 - **PR 8b.** Engine files still import core value types (`AuthFactorType`, `MFAType`, `AuthUserAttribute`, `AuthProvider`, sign-in and sign-up results) and `AmplifyException`. Each import is tagged `// PR 8b: replaced by EngineXxx`; 64 imports carry a PR 8a or 8b tag. The two plugin-owned value types the engine used, `AuthFlowType` and `AuthWebUIPrompt`, and the plugin's `AuthConfiguration`, are replaced because the move needed it.
-- **PR 10a and 10b.** Of the 31 use cases, `UpdatePasswordUseCase` and `RememberDeviceUseCase` are engine classes used directly by the plugin, and `FetchAuthSessionUseCase` and `SignInUseCase` are engine classes wrapped by same-named plugin classes. The other 27 are still plugin classes that drive the state machine themselves. `SignInInProgressPolicy` is the one caller-policy option implemented. Declarations are still public `@InternalAmplifyApi`; nothing has returned to `internal`.
+- **PRs 10a to 10d.** Of the 31 use cases, `UpdatePasswordUseCase` and `RememberDeviceUseCase` are engine classes used directly by the plugin, and `FetchAuthSessionUseCase` and `SignInUseCase` are engine classes wrapped by same-named plugin classes. The other 27 are still plugin classes that drive the state machine themselves; PR 10b's seven value-type conversions are among them. `SignInInProgressPolicy` is the one caller-policy option implemented. Declarations are still public `@InternalAmplifyApi`; nothing has returned to `internal`.
 
 ### Engine dependencies that the plan does not allow yet
 
@@ -62,7 +63,7 @@ Engine-bound files from the plugin's root, `helpers` and `util` packages moved t
 - PR 1 (golden fixtures and CI gates G2 to G11), PR 2 (tests that reproduce the store bugs), PR 5, PR 11.
 - From PR 3: the feature tests still use a mocked store client, not the real one; `loadOrCreateAsfDevice()` and `storeDeviceMetadataIfAbsent()` exist on the client but `AuthEnvironment` does not call them yet; the two configure actions do not send `ConfigurationFailed`; the new instrumentation test is not written; the warning for a long lock wait is not added. The existing instrumentation test is renamed `CredentialStoreMigrationInstrumentationTest`.
 - From PR 4: Custom Tabs is not unbound on `close()`; the three blocking calls have not moved to `Dispatchers.IO`.
-- From PR 10b: the other caller-policy options, and the engine's use of the kotlinx JSON functions in `AssociateWebAuthnCredentialUseCase`.
+- PR 10b; from PR 10c, the other caller-policy options; from PR 10d, the engine's use of the kotlinx JSON functions in `AssociateWebAuthnCredentialUseCase`.
 - The run-time version check (`CognitoAuthEngine.libraryVersion()`) and `InternalApiConsumerTest`.
 
 ### Differences from the plan, for review
@@ -70,11 +71,10 @@ Engine-bound files from the plugin's root, `helpers` and `util` packages moved t
 - **Additions not in the plan's tables:** `EngineException.AlreadySignedIn` (sign-in's `SignedInException`), `SignInUseCase.PriorStateError` (keeps sign-in's "Sign in failed." fallback message when the state machine is already in an error state), `EngineSession.isCredentialError` (keeps the `InvalidAccountTypeException` wrap for authorization errors), `CognitoServiceClients` (the engine-side SDK clients that the public `AWSCognitoAuthService` now wraps), `KeyedMutex` and `EventConsumer`.
 - `AmplifyCredential.isValid()` moved to the engine (`CredentialValidity.kt`), so tests that stub it now name `com.amplifyframework.auth.cognito.engine.CredentialValidityKt`.
 - The engine `.api` file is 3,686 lines at the last commit, because every moved declaration is public while the move is in progress. Top-level `@InternalAmplifyApi` declarations are already excluded; the file lists nested classes, companions and generated serializers.
-- `getCurrentState()` no longer waits for events queued before it. Two `StateMachineTests` cases that read straight after `send` now wait for the expected state first. The plugin does not depend on the old behaviour: its call queue waits for configuration to settle before the first call reads state.
 
 ## Tests
 
-At the last commit, `./gradlew :aws-cognito-engine:testDebugUnitTest :aws-auth-cognito:testDebugUnitTest` runs 21 engine tests and 579 plugin tests, 0 failures, 3 skipped. The skipped tests are the three `JsonGenerator` tasks, which are skipped on `main` too.
+At the last commit, `./gradlew :aws-cognito-engine:testDebugUnitTest :aws-auth-cognito:testDebugUnitTest` runs 22 engine tests and 582 plugin tests, 0 failures, 3 skipped. The skipped tests are the three `JsonGenerator` tasks, which are skipped on `main` too.
 
 Tests were changed where a type moved or was replaced, without changing what they check:
 
@@ -87,8 +87,8 @@ Tests were changed where a type moved or was replaced, without changing what the
 
 New tests:
 
-- Engine: `EventConsumerTest` (order under load from 8 senders, order from one sender, no interleaving when the handler suspends, close stops processing), `FetchAuthSessionUseCaseTest` (5) and `SignInUseCaseTest` (6, including both in-progress policies).
-- Plugin: `StateMachineTests` (no lost updates from 8 threads, resolution order, close stops events, close cancels actions), `StateMachineThreadCountTest` (no `StateMachineContext` threads after 10 configures on one plugin or on 10 plugins), `EngineLoggerTest` (2), `EngineBridgeTest` (5), `EngineUseCaseMappingTest` (6) and `WebAuthnJsonSerializerTest` (4).
+- Engine: `EventConsumerTest` (order under load from 8 senders, order from one sender, no interleaving when the handler suspends, close stops processing, queued items released at close), `FetchAuthSessionUseCaseTest` (5) and `SignInUseCaseTest` (6, including both in-progress policies).
+- Plugin: `StateMachineTests` (no lost updates from 8 threads, resolution order, a read after `send` or after an action's `send` sees that event, a read after close, close stops events, close cancels actions), `StateMachineThreadCountTest` (no `StateMachineContext` threads after 10 configures on one plugin or on 10 plugins), `EngineLoggerTest` (2), `EngineBridgeTest` (5), `EngineUseCaseMappingTest` (6) and `WebAuthnJsonSerializerTest` (4).
 
 `:aws-auth-cognito:compileDebugAndroidTestKotlin` fails on this branch and on `main` alike, because the instrumentation tests read configuration files that are not in the repository.
 

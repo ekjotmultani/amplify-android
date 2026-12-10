@@ -16,15 +16,17 @@
 package com.amplifyframework.statemachine
 
 import com.amplifyframework.annotations.InternalAmplifyApi
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/**
+ * Launches each action in its own coroutine in [scope], which the state machine owns and cancels on close.
+ */
 @InternalAmplifyApi
-class ConcurrentEffectExecutor(private val dispatcherQueue: CoroutineDispatcher) : EffectExecutor {
+class ConcurrentEffectExecutor(private val scope: CoroutineScope) : EffectExecutor {
     override fun execute(actions: List<Action>, eventDispatcher: EventDispatcher, environment: Environment) {
         actions.forEach { action ->
-            GlobalScope.launch(dispatcherQueue) {
+            scope.launch {
                 action.execute(eventDispatcher, environment)
             }
         }

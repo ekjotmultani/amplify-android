@@ -24,9 +24,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Model, mutate and process effects of a system as a finite state automaton. It consists of:
@@ -35,18 +32,25 @@ import kotlinx.coroutines.withContext
  * Listener - which accepts and enqueues incoming events
  * StateChangedListeners - which are notified whenever the state changes
  * EffectExecutor - which resolves and executes side Effects/Actions
+ *
+ * Events are processed by a single consumer coroutine that reads them from an unlimited channel ([EventConsumer]), one
+ * event at a time and in the order they were sent. Processing an event finishes before the next one starts, even if
+ * it suspends. The machine owns no thread: the consumer and the actions run on [dispatcherQueue], shared with other
+ * machines.
+ *
  * @implements EventDispatcher
  * @param resolver responsible for mutating state based on incoming events
  * @param environment holds system specific environment info accessible to Effects/Actions
- * @param executor responsible for invoking effects
+ * @param dispatcherQueue dispatcher for the consumer and the actions
+ * @param executor responsible for invoking effects; by default actions are launched in this machine's scope
  * @param initialState starting state of the system (resolver default state will be used if omitted)
  */
 @InternalAmplifyApi
 open class StateMachine<StateType : State, EnvironmentType : Environment>(
     resolver: StateMachineResolver<StateType>,
     val environment: EnvironmentType,
-    private val dispatcherQueue: CoroutineDispatcher = Dispatchers.Default,
-    private val executor: EffectExecutor = ConcurrentEffectExecutor(dispatcherQueue),
+    dispatcherQueue: CoroutineDispatcher = Dispatchers.Default,
+    executor: EffectExecutor? = null,
     initialState: StateType? = null
 ) : EventDispatcher {
     private val resolver = resolver.eraseToAnyResolver()
@@ -62,35 +66,42 @@ open class StateMachine<StateType : State, EnvironmentType : Environment>(
     }
     val state = _state.asSharedFlow()
 
-    // Manage consistency of internal state machine state and limits invocation of listeners to a minimum of one at a time.
-    // A view of the shared Default pool that runs one task at a time, so no thread is owned by this machine.
-    private val stateMachineContext = SupervisorJob() + Dispatchers.Default.limitedParallelism(1)
-    private val stateMachineScope = CoroutineScope(stateMachineContext)
+    // Owns the consumer and every action this machine launches. Cancelled by close().
+    private val stateMachineScope = CoroutineScope(SupervisorJob() + dispatcherQueue)
+
+    private val executor: EffectExecutor = executor ?: ConcurrentEffectExecutor(stateMachineScope)
+
+    // Events waiting to be processed, in the order they were sent.
+    private val events = EventConsumer<StateMachineEvent>(stateMachineScope) { process(it) }
 
     /**
-     * Get the current state, dispatching to the state machine context for the read.
+     * Get the current state. Only the consumer writes the state, so reading the latest emitted value needs no
+     * dispatch.
      */
-    suspend fun getCurrentState() = withContext(stateMachineContext) { state.first() }
+    @Suppress("RedundantSuspendModifier")
+    suspend fun getCurrentState(): StateType = currentState()
+
+    private fun currentState(): StateType = _state.replayCache.first()
 
     private fun setCurrentState(newState: StateType) {
         _state.tryEmit(newState)
     }
 
     /**
-     * Stop processing events. Events sent after this are dropped.
+     * Stop processing events and cancel running actions. Events sent after this are dropped.
      */
     fun close() {
+        events.close()
         stateMachineScope.cancel()
     }
 
     /**
      * Send `event` to the StateMachine for resolution, and applies any effects and new states returned from the resolution.
+     * Never suspends or blocks: the event is queued for the consumer.
      * @param event event to send to the system
      */
     override fun send(event: StateMachineEvent) {
-        stateMachineScope.launch {
-            process(event)
-        }
+        events.send(event)
     }
 
     /**
@@ -100,8 +111,8 @@ open class StateMachine<StateType : State, EnvironmentType : Environment>(
      * the state machine will execute any effects from the event resolution process.
      * @param event event to apply on current state for resolution
      */
-    private suspend fun process(event: StateMachineEvent) {
-        val currentState = getCurrentState()
+    private fun process(event: StateMachineEvent) {
+        val currentState = currentState()
         val resolution = resolver.resolve(currentState, event)
         if (currentState != resolution.newState) {
             setCurrentState(resolution.newState)

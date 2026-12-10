@@ -15,34 +15,20 @@
 
 package com.amplifyframework.auth.cognito.engine
 
-import android.app.Activity
 import com.amplifyframework.annotations.InternalAmplifyApi
-import com.amplifyframework.auth.AuthFactorType // PR 8b: replaced by EngineAuthFactorType
-import com.amplifyframework.auth.cognito.engine.helpers.UserPoolSignInHelper
 import com.amplifyframework.auth.cognito.engine.usecases.FetchAuthSessionUseCase
-import com.amplifyframework.auth.cognito.engine.usecases.INVALID_STATE_MESSAGE
 import com.amplifyframework.auth.cognito.engine.usecases.RememberDeviceUseCase
+import com.amplifyframework.auth.cognito.engine.usecases.SignInUseCase
 import com.amplifyframework.auth.cognito.engine.usecases.UpdatePasswordUseCase
-import com.amplifyframework.auth.result.AuthSignInResult // PR 8b: replaced by EngineSignInStep
-import com.amplifyframework.statemachine.StateMachineEvent
-import com.amplifyframework.statemachine.codegen.data.SignInData
 import com.amplifyframework.statemachine.codegen.events.AuthEvent
-import com.amplifyframework.statemachine.codegen.events.AuthenticationEvent
-import com.amplifyframework.statemachine.codegen.states.AuthenticationState
-import com.amplifyframework.statemachine.codegen.states.AuthorizationState
-import java.lang.ref.WeakReference
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onSubscription
 
 /**
  * One Cognito auth session: its environment and state machine, and the engine use cases that run against them.
  *
- * The plugin builds one in configure() and closes it on re-configure. Each use case is its own class, built here;
- * the plugin wraps the ones whose inputs or results need Amplify types.
+ * The plugin builds one in configure() and closes it on re-configure. Each operation is its own use case class, built
+ * here with the use cases it composes. The plugin wraps the ones whose options or results need Amplify types.
  *
- * signIn is still a function here until it becomes the engine SignInUseCase.
+ * Only some use cases are here so far; the others are still plugin classes.
  */
 @InternalAmplifyApi
 class CognitoAuthEngine(val environment: AuthEnvironment, val stateMachine: AuthStateMachine) {
@@ -64,6 +50,8 @@ class CognitoAuthEngine(val environment: AuthEnvironment, val stateMachine: Auth
 
     fun fetchAuthSession() = FetchAuthSessionUseCase(stateMachine)
 
+    fun signIn() = SignInUseCase(stateMachine)
+
     fun updatePassword() = UpdatePasswordUseCase(
         client = environment.requireIdentityProviderClient(),
         fetchAuthSession = fetchAuthSession(),
@@ -76,122 +64,4 @@ class CognitoAuthEngine(val environment: AuthEnvironment, val stateMachine: Auth
         stateMachine = stateMachine,
         environment = environment
     )
-
-    /**
-     * Thrown by [signIn] when the state machine is already in an error state. The plugin converts [error] with the
-     * sign-in fallback message, as the use case did before.
-     */
-    class PriorStateError(val error: Exception) : Exception(error)
-
-    /**
-     * Signs in with the given flow. Waits until the state machine allows a sign-in, cancelling one in progress.
-     */
-    suspend fun signIn(
-        username: String?,
-        password: String?,
-        flowType: EngineAuthFlowType,
-        preferredFirstFactor: AuthFactorType?,
-        callingActivity: WeakReference<Activity>,
-        metadata: Map<String, String>
-    ): AuthSignInResult {
-        val signInData = signInData(username, password, flowType, preferredFirstFactor, callingActivity, metadata)
-
-        waitForStateThatAllowsSignIn()
-
-        val event = AuthenticationEvent(AuthenticationEvent.EventType.SignInRequested(signInData))
-        return stateMachine.sendEventAndGetSignInResult(event)
-    }
-
-    private fun signInData(
-        username: String?,
-        password: String?,
-        flowType: EngineAuthFlowType,
-        preferredFirstFactor: AuthFactorType?,
-        callingActivity: WeakReference<Activity>,
-        metadata: Map<String, String>
-    ): SignInData = when (flowType) {
-        EngineAuthFlowType.USER_SRP_AUTH -> SignInData.SRPSignInData(
-            username = username,
-            password = password,
-            metadata = metadata,
-            authFlowType = EngineAuthFlowType.USER_SRP_AUTH
-        )
-        EngineAuthFlowType.CUSTOM_AUTH, EngineAuthFlowType.CUSTOM_AUTH_WITHOUT_SRP -> SignInData.CustomAuthSignInData(
-            username = username,
-            metadata = metadata
-        )
-        EngineAuthFlowType.CUSTOM_AUTH_WITH_SRP -> SignInData.CustomSRPAuthSignInData(
-            username = username,
-            password = password,
-            metadata = metadata
-        )
-        EngineAuthFlowType.USER_PASSWORD_AUTH -> SignInData.MigrationAuthSignInData(
-            username = username,
-            password = password,
-            metadata = metadata,
-            authFlowType = EngineAuthFlowType.USER_PASSWORD_AUTH
-        )
-        EngineAuthFlowType.USER_AUTH -> when (preferredFirstFactor) {
-            AuthFactorType.PASSWORD -> SignInData.MigrationAuthSignInData(
-                username = username,
-                password = password,
-                metadata = metadata,
-                authFlowType = EngineAuthFlowType.USER_AUTH
-            )
-            AuthFactorType.PASSWORD_SRP -> SignInData.SRPSignInData(
-                username = username,
-                password = password,
-                metadata = metadata,
-                authFlowType = EngineAuthFlowType.USER_AUTH
-            )
-            else -> SignInData.UserAuthSignInData(
-                username = username,
-                preferredChallenge = preferredFirstFactor,
-                callingActivity = callingActivity,
-                metadata = metadata
-            )
-        }
-    }
-
-    private suspend fun waitForStateThatAllowsSignIn() {
-        stateMachine.state.mapNotNull { authState ->
-            when (val authNState = authState.authNState) {
-                is AuthenticationState.NotConfigured -> throw EngineException.Configuration(
-                    EngineException.ConfigurationKind.InvalidUserPool,
-                    "The user pool configuration is missing or invalid."
-                )
-                is AuthenticationState.SignedOut, is AuthenticationState.Configured -> authState
-                is AuthenticationState.SignedIn -> throw EngineException.AlreadySignedIn()
-                is AuthenticationState.SigningOut -> null
-                is AuthenticationState.SigningIn -> {
-                    // Cancel the sign in
-                    stateMachine.send(AuthenticationEvent(AuthenticationEvent.EventType.CancelSignIn()))
-                    null
-                }
-                is AuthenticationState.Error -> throw PriorStateError(authNState.exception)
-                else -> throw EngineException.InvalidState(INVALID_STATE_MESSAGE)
-            }
-        }.first()
-    }
 }
-
-/**
- * Sends [event] and waits for the next sign-in step or for the signed-in state.
- */
-@InternalAmplifyApi
-suspend fun AuthStateMachine.sendEventAndGetSignInResult(event: StateMachineEvent): AuthSignInResult = state
-    .onSubscription { send(event) }
-    .drop(1) // Ignore current state
-    .mapNotNull { authState ->
-        val authNState = authState.authNState
-        val authZState = authState.authZState
-        when {
-            authNState is AuthenticationState.Error -> throw authNState.exception
-            authNState is AuthenticationState.SigningIn -> UserPoolSignInHelper.checkNextStep(
-                signInState = authNState.signInState
-            )
-            authNState is AuthenticationState.SignedIn &&
-                authZState is AuthorizationState.SessionEstablished -> UserPoolSignInHelper.signedInResult()
-            else -> null
-        }
-    }.first()

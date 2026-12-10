@@ -20,6 +20,7 @@ import com.amplifyframework.auth.cognito.AWSCognitoAuthSession
 import com.amplifyframework.auth.cognito.bridge.EngineBridge
 import com.amplifyframework.auth.cognito.engine.EngineException
 import com.amplifyframework.auth.cognito.engine.usecases.EngineFetchAuthSessionOptions
+import com.amplifyframework.auth.cognito.engine.usecases.FetchAuthSessionUseCase as EngineFetchAuthSessionUseCase
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidAccountTypeException
 import com.amplifyframework.auth.cognito.getCognitoSession
 import com.amplifyframework.auth.cognito.toAuthException
@@ -35,7 +36,7 @@ import com.amplifyframework.auth.plugins.core.AuthHubEventEmitter
  * Converts the options in and the engine session out, and publishes SESSION_EXPIRED when a refresh was refused.
  */
 internal class FetchAuthSessionUseCase(
-    private val fetchAuthSession: com.amplifyframework.auth.cognito.engine.usecases.FetchAuthSessionUseCase,
+    private val fetchAuthSession: EngineFetchAuthSessionUseCase,
     private val emitter: AuthHubEventEmitter = AuthHubEventEmitter()
 ) {
     suspend fun execute(options: AuthFetchSessionOptions = AuthFetchSessionOptions.defaults()): AWSCognitoAuthSession {

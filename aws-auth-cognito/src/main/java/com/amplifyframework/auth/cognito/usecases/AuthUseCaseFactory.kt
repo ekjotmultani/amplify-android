@@ -157,7 +157,7 @@ internal class AuthUseCaseFactory(
     )
 
     fun signIn() = SignInUseCase(
-        engine = engine,
+        signIn = engine.signIn(),
         configuration = authConfiguration
     )
 

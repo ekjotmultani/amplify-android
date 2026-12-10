@@ -20,7 +20,7 @@ import com.amplifyframework.auth.AuthException
 import com.amplifyframework.auth.AuthFactorType
 import com.amplifyframework.auth.cognito.AuthConfiguration
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
-import com.amplifyframework.auth.cognito.engine.CognitoAuthEngine
+import com.amplifyframework.auth.cognito.engine.usecases.SignInUseCase as EngineSignInUseCase
 import com.amplifyframework.auth.cognito.exceptions.configuration.InvalidUserPoolConfigurationException
 import com.amplifyframework.auth.cognito.mockAuthState
 import com.amplifyframework.auth.cognito.mockSignedInState
@@ -65,7 +65,7 @@ class SignInUseCaseTest {
     private val emitter: AuthHubEventEmitter = mockk(relaxed = true)
 
     private val useCase = SignInUseCase(
-        engine = CognitoAuthEngine(mockk(), stateMachine),
+        signIn = EngineSignInUseCase(stateMachine),
         configuration = configuration,
         hubEmitter = emitter
     )

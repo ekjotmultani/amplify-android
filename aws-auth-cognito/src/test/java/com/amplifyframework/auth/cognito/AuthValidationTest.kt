@@ -26,10 +26,10 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.model.UserNotFoundExcepti
 import com.amplifyframework.auth.cognito.bridge.EngineBridge
 import com.amplifyframework.auth.cognito.engine.AuthEnvironment
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
-import com.amplifyframework.auth.cognito.engine.CognitoAuthEngine
 import com.amplifyframework.auth.cognito.engine.HostedUIClient
 import com.amplifyframework.auth.cognito.engine.helpers.AuthHelper
 import com.amplifyframework.auth.cognito.engine.isValid
+import com.amplifyframework.auth.cognito.engine.usecases.SignInUseCase as EngineSignInUseCase
 import com.amplifyframework.auth.cognito.featuretest.generators.authstategenerators.AuthStateJsonGenerator.DUMMY_TOKEN
 import com.amplifyframework.auth.cognito.usecases.SignInUseCase
 import com.amplifyframework.auth.cognito.usecases.SignOutUseCase
@@ -134,7 +134,7 @@ class AuthValidationTest {
     )
 
     private val signInUseCase = SignInUseCase(
-        engine = CognitoAuthEngine(environment, stateMachine),
+        signIn = EngineSignInUseCase(stateMachine),
         configuration = configuration
     )
 

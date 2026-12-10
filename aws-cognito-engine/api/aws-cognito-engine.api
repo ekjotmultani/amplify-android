@@ -38,11 +38,6 @@ public final class com/amplifyframework/auth/cognito/engine/BuildConfig {
 	public fun <init> ()V
 }
 
-public final class com/amplifyframework/auth/cognito/engine/CognitoAuthEngine$PriorStateError : java/lang/Exception {
-	public fun <init> (Ljava/lang/Exception;)V
-	public final fun getError ()Ljava/lang/Exception;
-}
-
 public final class com/amplifyframework/auth/cognito/engine/CognitoServiceClients$Companion {
 	public final fun fromConfiguration (Lcom/amplifyframework/auth/cognito/engine/EngineConfiguration;)Lcom/amplifyframework/auth/cognito/engine/CognitoServiceClients;
 }
@@ -131,6 +126,11 @@ public final class com/amplifyframework/auth/cognito/engine/helpers/FetchTokenRe
 }
 
 public final class com/amplifyframework/auth/cognito/engine/helpers/SRPHelper$Companion {
+}
+
+public final class com/amplifyframework/auth/cognito/engine/usecases/SignInUseCase$PriorStateError : java/lang/Exception {
+	public fun <init> (Ljava/lang/Exception;)V
+	public final fun getError ()Ljava/lang/Exception;
 }
 
 public final class com/amplifyframework/statemachine/Action$Companion {

@@ -2,7 +2,7 @@
 
 This branch shows what the planned separation of the Cognito auth logic from the Auth plugin looks like in code. It is a reference for reviewing the design, not a branch to merge. Some steps are complete, some are illustrated on a small part of the code, and some are not done; the lists below say which.
 
-The plan moves the auth logic out of `aws-auth-cognito` (the plugin) into a new module, `aws-auth-cognito-engine` (the engine), that does not depend on Amplify core. The plugin keeps its public API and becomes a thin layer that converts between Amplify types and engine types and publishes Hub events. A standalone Cognito client can then reuse the engine.
+The plan moves the auth logic out of `aws-auth-cognito` (the plugin) into a new module, `aws-cognito-engine` (the engine), that does not depend on Amplify core. The plugin keeps its public API and becomes a thin layer that converts between Amplify types and engine types and publishes Hub events. A standalone Cognito client can then reuse the engine.
 
 The branch starts at `a4a56652` on `main`.
 
@@ -25,7 +25,7 @@ Each commit is one planned PR, in the planned order. PR numbers are those of the
 
 | Module | Contents |
 |---|---|
-| `aws-auth-cognito-engine` | 142 Kotlin files. Packages `com.amplifyframework.statemachine.**`, `com.amplifyframework.auth.cognito.actions`, `.asf`, `.data`, `.engine`, `.engine.helpers`, `.engine.util` |
+| `aws-cognito-engine` | 142 Kotlin files. Packages `com.amplifyframework.statemachine.**`, `com.amplifyframework.auth.cognito.actions`, `.asf`, `.data`, `.engine`, `.engine.helpers`, `.engine.util` |
 | `aws-auth-cognito` | Plugin class, use cases, public options, results, exceptions, activities, `AuthConfiguration`, `AWSCognitoAuthService`, `EngineBridge` (in `auth.cognito.bridge`), `FlutterFactory`, `AuthLogger`, `HostedUIOptionsMapper`, `StateMachineExtensions` |
 
 Engine-bound files from the plugin's root, `helpers` and `util` packages moved to `auth.cognito.engine`, `auth.cognito.engine.helpers` and `auth.cognito.engine.util`. Files in `actions`, `asf`, `data` and `statemachine` kept their packages.
@@ -47,7 +47,7 @@ Engine-bound files from the plugin's root, `helpers` and `util` packages moved t
 
 ### Engine dependencies that the plan does not allow yet
 
-`aws-auth-cognito-engine/build.gradle.kts` declares `api(project(":core"))` and `implementation(project(":aws-core"))`. They stay until PR 8b and 8c replace the core types above and PR 5 moves `setHttpEngine` (used by `CognitoServiceClients`) to `foundation-bridge`. With them, gate G8 (no core dependency) would fail.
+`aws-cognito-engine/build.gradle.kts` declares `api(project(":core"))` and `implementation(project(":aws-core"))`. They stay until PR 8b and 8c replace the core types above and PR 5 moves `setHttpEngine` (used by `CognitoServiceClients`) to `foundation-bridge`. With them, gate G8 (no core dependency) would fail.
 
 ### Not done
 
@@ -81,8 +81,8 @@ Tests were changed where a type moved or was replaced, without changing what the
 ## Building
 
 ```bash
-./gradlew :aws-auth-cognito-engine:assembleDebug :aws-auth-cognito:assembleDebug
-./gradlew :aws-auth-cognito:apiCheck :aws-auth-cognito-engine:apiCheck
+./gradlew :aws-cognito-engine:assembleDebug :aws-auth-cognito:assembleDebug
+./gradlew :aws-auth-cognito:apiCheck :aws-cognito-engine:apiCheck
 ./gradlew :aws-auth-cognito:testDebugUnitTest
 ```
 

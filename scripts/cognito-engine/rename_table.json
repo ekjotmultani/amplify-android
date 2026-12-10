@@ -1,5 +1,5 @@
 {
-  "description": "Amplify and plugin types replaced by engine types in aws-auth-cognito-engine, with the PR that replaces each. EngineBridge in the plugin maps each engine type back.",
+  "note": "Which engine name replaces which Amplify or plugin type name, by the PR that introduces it. The log golden's normaliser applies it in reverse, so a renamed type in a log line still matches the transcript recorded before the move. EngineBridge in the plugin maps each engine type back. Add an entry in the PR that introduces the name.",
   "entries": [
     { "from": "com.amplifyframework.auth.exceptions.UnknownException", "to": "EngineException.Unknown", "pr": "7" },
     { "from": "com.amplifyframework.auth.exceptions.ServiceException", "to": "EngineException.Service(Generic)", "pr": "8a" },

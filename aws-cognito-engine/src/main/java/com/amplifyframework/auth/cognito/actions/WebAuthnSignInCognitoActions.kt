@@ -71,7 +71,7 @@ object WebAuthnSignInCognitoActions : WebAuthnSignInActions {
 
     override fun assertCredentials(event: WebAuthnEvent.EventType.AssertCredentialOptions): Action =
         safeAction(event.signInContext) {
-            val helper = WebAuthnHelper(context)
+            val helper = WebAuthnHelper(context, logger)
             val responseJson = helper.getCredential(
                 requestJson = event.signInContext.requireRequestJson(),
                 callingActivity = event.signInContext.callingActivity

@@ -30,7 +30,7 @@ import com.amplifyframework.auth.cognito.engine.helpers.BrowserHelper
 import com.amplifyframework.auth.cognito.engine.helpers.HostedUIHttpHelper
 import com.amplifyframework.auth.cognito.engine.helpers.PkceHelper
 import com.amplifyframework.auth.cognito.engine.helpers.userPoolProviderName
-import com.amplifyframework.logging.Logger // PR 8c: replaced by the foundation Logger
+import com.amplifyframework.foundation.logging.Logger
 import com.amplifyframework.statemachine.codegen.data.CognitoUserPoolTokens
 import com.amplifyframework.statemachine.codegen.data.HostedUIOptions
 import java.net.URL

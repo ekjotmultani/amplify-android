@@ -22,7 +22,7 @@ import com.amplifyframework.annotations.InternalAmplifyApi
 import com.amplifyframework.auth.cognito.asf.UserContextDataProvider
 import com.amplifyframework.auth.cognito.engine.helpers.SRPHelper
 import com.amplifyframework.auth.exceptions.InvalidStateException // PR 8a: replaced by EngineException.InvalidState
-import com.amplifyframework.logging.Logger // PR 8c: replaced by the foundation Logger
+import com.amplifyframework.foundation.logging.Logger
 import com.amplifyframework.statemachine.Environment
 import com.amplifyframework.statemachine.StateMachineEvent
 import com.amplifyframework.statemachine.codegen.data.AmplifyCredential

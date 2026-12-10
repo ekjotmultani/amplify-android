@@ -43,18 +43,15 @@ import androidx.credentials.exceptions.publickeycredential.GetPublicKeyCredentia
 import com.amplifyframework.AmplifyException // PR 8a: recovery suggestion constants move with EngineException
 import com.amplifyframework.annotations.InternalAmplifyApi
 import com.amplifyframework.auth.cognito.engine.EngineException
-import com.amplifyframework.core.Amplify // PR 8c: replaced by the engine logger factory
-import com.amplifyframework.core.category.CategoryType // PR 8c: replaced by the engine logger factory
+import com.amplifyframework.foundation.logging.Logger
 import java.lang.ref.WeakReference
 
 @InternalAmplifyApi
 class WebAuthnHelper(
     private val context: Context,
+    private val logger: Logger,
     private val credentialManager: CredentialManager = CredentialManager.create(context)
 ) {
-
-    // PR 8c: replaced by the engine logger factory, which keeps this namespace.
-    private val logger = Amplify.Logging.logger(CategoryType.AUTH, "amplify:aws-cognito-auth:WebAuthnHelper")
 
     suspend fun getCredential(requestJson: String, callingActivity: WeakReference<Activity>): String {
         try {

@@ -105,7 +105,7 @@ public final class com/amplifyframework/auth/cognito/engine/EngineException$WebA
 }
 
 public final class com/amplifyframework/auth/cognito/engine/HostedUIClient$Companion {
-	public final fun create (Landroid/content/Context;Lcom/amplifyframework/auth/cognito/engine/EngineOauthConfiguration;Lcom/amplifyframework/logging/Logger;Lkotlin/jvm/functions/Function2;)Lcom/amplifyframework/auth/cognito/engine/HostedUIClient;
+	public final fun create (Landroid/content/Context;Lcom/amplifyframework/auth/cognito/engine/EngineOauthConfiguration;Lcom/amplifyframework/foundation/logging/Logger;Lkotlin/jvm/functions/Function2;)Lcom/amplifyframework/auth/cognito/engine/HostedUIClient;
 }
 
 public final class com/amplifyframework/auth/cognito/engine/helpers/AuthHelper$Companion {

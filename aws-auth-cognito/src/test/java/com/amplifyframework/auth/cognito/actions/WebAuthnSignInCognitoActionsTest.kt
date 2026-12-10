@@ -61,6 +61,7 @@ class WebAuthnSignInCognitoActionsTest {
         coEvery { getUserContextData(any()) } returns null
         every { getPinpointEndpointId() } returns null
         every { configuration.userPool?.appClient } returns "app-client"
+        every { logger } returns mockk(relaxed = true)
     }
 
     @Test

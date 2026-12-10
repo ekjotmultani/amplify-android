@@ -21,7 +21,6 @@ import com.amplifyframework.auth.cognito.engine.AuthEnvironment
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.exceptions.service.HostedUISignOutException
 import com.amplifyframework.auth.cognito.exceptions.service.UserCancelledException
-import com.amplifyframework.auth.cognito.helpers.authLogger
 import com.amplifyframework.statemachine.codegen.data.HostedUIErrorData
 import com.amplifyframework.statemachine.codegen.data.SignInMethod
 import com.amplifyframework.statemachine.codegen.events.HostedUIEvent
@@ -33,7 +32,7 @@ internal class WebUiSignInResponseUseCase(
     private val stateMachine: AuthStateMachine,
     private val authEnvironment: AuthEnvironment
 ) {
-    private val logger = authLogger()
+    private val logger = authEnvironment.logger
 
     suspend fun execute(intent: Intent?) {
         val authState = stateMachine.getCurrentState()

@@ -27,7 +27,7 @@ import com.amplifyframework.auth.cognito.engine.EngineUserPoolConfiguration
 import com.amplifyframework.auth.cognito.engine.StoreClientBehavior
 import com.amplifyframework.auth.cognito.engine.util.toAuthCodeDeliveryDetails
 import com.amplifyframework.auth.result.step.AuthSignUpStep
-import com.amplifyframework.logging.Logger
+import com.amplifyframework.foundation.logging.Logger
 import com.amplifyframework.statemachine.EventDispatcher
 import com.amplifyframework.statemachine.StateMachineEvent
 import com.amplifyframework.statemachine.codegen.data.AmplifyCredential

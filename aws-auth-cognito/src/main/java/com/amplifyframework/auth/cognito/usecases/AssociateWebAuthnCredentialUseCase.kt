@@ -22,8 +22,8 @@ import aws.sdk.kotlin.services.cognitoidentityprovider.startWebAuthnRegistration
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.engine.helpers.WebAuthnHelper
 import com.amplifyframework.auth.cognito.engine.requireSignedInState
-import com.amplifyframework.auth.cognito.helpers.authLogger
 import com.amplifyframework.auth.options.AuthAssociateWebAuthnCredentialsOptions
+import com.amplifyframework.foundation.logging.Logger
 import com.amplifyframework.statemachine.util.mask
 import com.amplifyframework.util.JsonDocument
 import com.amplifyframework.util.toJsonString
@@ -32,9 +32,9 @@ internal class AssociateWebAuthnCredentialUseCase(
     private val client: CognitoIdentityProviderClient,
     private val fetchAuthSession: FetchAuthSessionUseCase,
     private val stateMachine: AuthStateMachine,
-    private val webAuthnHelper: WebAuthnHelper
+    private val webAuthnHelper: WebAuthnHelper,
+    private val logger: Logger
 ) {
-    private val logger = authLogger()
 
     @Suppress("UNUSED_PARAMETER")
     suspend fun execute(callingActivity: Activity, options: AuthAssociateWebAuthnCredentialsOptions) {

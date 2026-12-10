@@ -43,6 +43,7 @@ class WebUISignInResponseUseCaseTest {
     private val stateMachine: AuthStateMachine = mockk(relaxed = true)
     private val authEnvironment: AuthEnvironment = mockk {
         every { hostedUIClient?.createSignOutUri() } returns mockk()
+        every { logger } returns mockk(relaxed = true)
     }
 
     private val useCase = WebUiSignInResponseUseCase(

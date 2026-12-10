@@ -35,7 +35,8 @@ internal class AuthUseCaseFactory(
         client = authEnvironment.requireIdentityProviderClient(),
         fetchAuthSession = fetchAuthSession(),
         stateMachine = stateMachine,
-        webAuthnHelper = WebAuthnHelper(authEnvironment.context)
+        webAuthnHelper = WebAuthnHelper(authEnvironment.context, authEnvironment.logger),
+        logger = authEnvironment.logger
     )
 
     fun listWebAuthnCredentials() = ListWebAuthnCredentialsUseCase(

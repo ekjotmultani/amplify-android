@@ -35,6 +35,7 @@ import com.amplifyframework.auth.TOTPSetupDetails
 import com.amplifyframework.auth.cognito.activities.CustomTabsManagerActivity
 import com.amplifyframework.auth.cognito.asf.UserContextDataProvider
 import com.amplifyframework.auth.cognito.bridge.EngineBridge
+import com.amplifyframework.auth.cognito.bridge.EngineLogger
 import com.amplifyframework.auth.cognito.engine.AuthEnvironment
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
@@ -176,17 +177,21 @@ class AWSCognitoAuthPlugin internal constructor(
 
     private fun configure(configuration: AuthConfiguration, context: Context) {
         val engineConfiguration = EngineBridge.toEngineConfiguration(configuration)
-        val credentialStoreClient = CredentialStoreClient(engineConfiguration, context, logger)
+        val engineLogger = EngineLogger(logger)
+        val credentialStoreClient = CredentialStoreClient(engineConfiguration, context, engineLogger)
         val authEnvironment = AuthEnvironment(
             context,
             engineConfiguration,
             CognitoServiceClients.fromConfiguration(engineConfiguration),
             credentialStoreClient,
             configuration.userPool?.let { UserContextDataProvider(context, it.poolId!!, it.appClient!!) },
-            HostedUIClient.create(context, engineConfiguration.oauth, logger) { activityContext, customTabsIntent ->
+            HostedUIClient.create(context, engineConfiguration.oauth, engineLogger) {
+                    activityContext,
+                    customTabsIntent
+                ->
                 CustomTabsManagerActivity.createStartIntent(activityContext, customTabsIntent)
             },
-            logger
+            engineLogger
         )
 
         val authStateMachine = AuthStateMachine(authEnvironment)

@@ -57,6 +57,7 @@ class WebAuthnHelperTest {
     }
     private val helper = WebAuthnHelper(
         context = context,
+        logger = mockk(relaxed = true),
         credentialManager = credentialManager
     )
 

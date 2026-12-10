@@ -20,7 +20,7 @@ import androidx.annotation.VisibleForTesting
 import com.amplifyframework.annotations.InternalAmplifyApi
 import com.amplifyframework.auth.cognito.data.AWSCognitoAuthCredentialStore
 import com.amplifyframework.auth.cognito.data.AWSCognitoLegacyCredentialStore
-import com.amplifyframework.logging.Logger // PR 8c: replaced by the foundation Logger
+import com.amplifyframework.foundation.logging.Logger
 import com.amplifyframework.statemachine.codegen.data.AmplifyCredential
 import com.amplifyframework.statemachine.codegen.data.CredentialType
 import com.amplifyframework.statemachine.codegen.data.DeviceMetadata

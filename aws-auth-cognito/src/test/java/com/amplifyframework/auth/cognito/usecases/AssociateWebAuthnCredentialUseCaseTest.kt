@@ -53,7 +53,8 @@ class AssociateWebAuthnCredentialUseCaseTest {
         identityProviderClient,
         fetchAuthSession,
         stateMachine,
-        webAuthnHelper
+        webAuthnHelper,
+        mockk(relaxed = true)
     )
 
     @Test

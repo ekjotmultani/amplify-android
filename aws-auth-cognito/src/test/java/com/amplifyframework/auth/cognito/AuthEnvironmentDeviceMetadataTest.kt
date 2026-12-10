@@ -18,7 +18,7 @@ package com.amplifyframework.auth.cognito
 import android.content.Context
 import com.amplifyframework.auth.cognito.engine.AuthEnvironment
 import com.amplifyframework.auth.cognito.engine.StoreClientBehavior
-import com.amplifyframework.logging.Logger
+import com.amplifyframework.foundation.logging.Logger
 import com.amplifyframework.statemachine.codegen.data.AmplifyCredential
 import com.amplifyframework.statemachine.codegen.data.CredentialType
 import com.amplifyframework.statemachine.codegen.data.DeviceMetadata

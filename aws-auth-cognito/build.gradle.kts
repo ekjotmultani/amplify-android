@@ -32,7 +32,7 @@ dependencies {
     api(project(":core"))
     api(project(":aws-core"))
     api(project(":foundation"))
-    api(project(":aws-cognito-engine"))
+    implementation(project(":aws-cognito-engine"))
     implementation(project(":aws-auth-plugins-core"))
     implementation(libs.kotlin.coroutines)
     implementation(libs.kotlin.serializationJson)
@@ -79,7 +79,7 @@ dependencies {
 // instead of failing at run time.
 dependencies {
     constraints {
-        api("${property("POM_GROUP")}:aws-cognito-engine") {
+        implementation("${property("POM_GROUP")}:aws-cognito-engine") {
             version { strictly(property("VERSION_NAME").toString()) }
         }
     }

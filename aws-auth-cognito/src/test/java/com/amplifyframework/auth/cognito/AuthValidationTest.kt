@@ -134,7 +134,7 @@ class AuthValidationTest {
     )
 
     private val signInUseCase = SignInUseCase(
-        engine = CognitoAuthEngine(stateMachine),
+        engine = CognitoAuthEngine(environment, stateMachine),
         configuration = configuration
     )
 

@@ -13,16 +13,18 @@
  * permissions and limitations under the License.
  */
 
-package com.amplifyframework.auth.cognito.usecases
+package com.amplifyframework.auth.cognito.engine.usecases
 
 import aws.sdk.kotlin.services.cognitoidentityprovider.CognitoIdentityProviderClient
 import aws.sdk.kotlin.services.cognitoidentityprovider.model.DeviceRememberedStatusType
 import aws.sdk.kotlin.services.cognitoidentityprovider.updateDeviceStatus
+import com.amplifyframework.annotations.InternalAmplifyApi
 import com.amplifyframework.auth.cognito.engine.AuthEnvironment
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
 import com.amplifyframework.auth.cognito.engine.requireSignedInState
 
-internal class RememberDeviceUseCase(
+@InternalAmplifyApi
+class RememberDeviceUseCase(
     private val client: CognitoIdentityProviderClient,
     private val fetchAuthSession: FetchAuthSessionUseCase,
     private val stateMachine: AuthStateMachine,

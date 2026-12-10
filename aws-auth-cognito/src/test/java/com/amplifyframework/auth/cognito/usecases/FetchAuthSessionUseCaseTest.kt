@@ -18,7 +18,6 @@ package com.amplifyframework.auth.cognito.usecases
 import com.amplifyframework.auth.AuthChannelEventName
 import com.amplifyframework.auth.cognito.AWSCognitoAuthSession
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
-import com.amplifyframework.auth.cognito.engine.CognitoAuthEngine
 import com.amplifyframework.auth.cognito.engine.isValid
 import com.amplifyframework.auth.cognito.exceptions.service.InvalidAccountTypeException
 import com.amplifyframework.auth.cognito.testUtil.authState
@@ -97,7 +96,7 @@ class FetchAuthSessionUseCaseTest {
     private val emitter: AuthHubEventEmitter = mockk(relaxed = true)
 
     private val useCase = FetchAuthSessionUseCase(
-        engine = CognitoAuthEngine(stateMachine),
+        fetchAuthSession = com.amplifyframework.auth.cognito.engine.usecases.FetchAuthSessionUseCase(stateMachine),
         emitter = emitter
     )
 

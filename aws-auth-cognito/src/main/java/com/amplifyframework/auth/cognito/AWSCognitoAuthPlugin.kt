@@ -38,6 +38,7 @@ import com.amplifyframework.auth.cognito.bridge.EngineBridge
 import com.amplifyframework.auth.cognito.bridge.EngineLogger
 import com.amplifyframework.auth.cognito.engine.AuthEnvironment
 import com.amplifyframework.auth.cognito.engine.AuthStateMachine
+import com.amplifyframework.auth.cognito.engine.CognitoAuthEngine
 import com.amplifyframework.auth.cognito.engine.CognitoServiceClients
 import com.amplifyframework.auth.cognito.engine.CredentialStoreClient
 import com.amplifyframework.auth.cognito.engine.HostedUIClient
@@ -74,7 +75,6 @@ import com.amplifyframework.auth.result.AuthUpdateAttributeResult
 import com.amplifyframework.core.Action
 import com.amplifyframework.core.Consumer
 import com.amplifyframework.core.configuration.AmplifyOutputsData
-import com.amplifyframework.statemachine.codegen.events.AuthEvent
 import com.amplifyframework.statemachine.codegen.states.AuthState
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -115,6 +115,8 @@ class AWSCognitoAuthPlugin internal constructor(
 
     @VisibleForTesting
     internal lateinit var useCaseFactory: AuthUseCaseFactory
+
+    private var engine: CognitoAuthEngine? = null
 
     private val pluginScope = CoroutineScope(Job() + Dispatchers.Default)
 
@@ -195,12 +197,16 @@ class AWSCognitoAuthPlugin internal constructor(
         )
 
         val authStateMachine = AuthStateMachine(authEnvironment)
+        val engine = CognitoAuthEngine(authEnvironment, authStateMachine)
 
+        // A re-configure replaces the engine; stop the previous one so it releases its state machine.
+        this.engine?.close()
+        this.engine = engine
         this.authConfiguration = configuration
         this.authEnvironment = authEnvironment
         this.authStateMachine = authStateMachine
 
-        useCaseFactory = AuthUseCaseFactory(authEnvironment, authStateMachine, configuration)
+        useCaseFactory = AuthUseCaseFactory(authEnvironment, authStateMachine, configuration, engine)
 
         logAuthStateChanges()
         configureAuthStates()
@@ -214,7 +220,7 @@ class AWSCognitoAuthPlugin internal constructor(
     }
 
     private fun configureAuthStates() {
-        authStateMachine.send(AuthEvent(AuthEvent.EventType.ConfigureAuth(authEnvironment.configuration)))
+        engine?.configure()
     }
 
     private suspend fun suspendWhileConfiguring() {

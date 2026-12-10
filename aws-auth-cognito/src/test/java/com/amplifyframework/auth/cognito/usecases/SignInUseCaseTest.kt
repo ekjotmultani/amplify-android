@@ -65,7 +65,7 @@ class SignInUseCaseTest {
     private val emitter: AuthHubEventEmitter = mockk(relaxed = true)
 
     private val useCase = SignInUseCase(
-        engine = CognitoAuthEngine(stateMachine),
+        engine = CognitoAuthEngine(mockk(), stateMachine),
         configuration = configuration,
         hubEmitter = emitter
     )

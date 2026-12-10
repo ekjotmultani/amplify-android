@@ -26,10 +26,10 @@ internal class AuthUseCaseFactory(
     private val authEnvironment: AuthEnvironment,
     private val stateMachine: AuthStateMachine,
     private val authConfiguration: AuthConfiguration,
-    private val engine: CognitoAuthEngine = CognitoAuthEngine(stateMachine)
+    private val engine: CognitoAuthEngine = CognitoAuthEngine(authEnvironment, stateMachine)
 ) {
 
-    fun fetchAuthSession() = FetchAuthSessionUseCase(engine)
+    fun fetchAuthSession() = FetchAuthSessionUseCase(engine.fetchAuthSession())
 
     fun associateWebAuthnCredential() = AssociateWebAuthnCredentialUseCase(
         client = authEnvironment.requireIdentityProviderClient(),
@@ -51,12 +51,8 @@ internal class AuthUseCaseFactory(
         stateMachine = stateMachine
     )
 
-    fun rememberDevice() = RememberDeviceUseCase(
-        client = authEnvironment.requireIdentityProviderClient(),
-        fetchAuthSession = fetchAuthSession(),
-        stateMachine = stateMachine,
-        environment = authEnvironment
-    )
+    // Engine use cases whose inputs and results use no Amplify types. The plugin calls them directly.
+    fun rememberDevice() = engine.rememberDevice()
 
     fun forgetDevice() = ForgetDeviceUseCase(
         client = authEnvironment.requireIdentityProviderClient(),
@@ -111,11 +107,7 @@ internal class AuthUseCaseFactory(
         stateMachine = stateMachine
     )
 
-    fun updatePassword() = UpdatePasswordUseCase(
-        client = authEnvironment.requireIdentityProviderClient(),
-        fetchAuthSession = fetchAuthSession(),
-        stateMachine = stateMachine
-    )
+    fun updatePassword() = engine.updatePassword()
 
     fun resetPassword() = ResetPasswordUseCase(
         client = authEnvironment.requireIdentityProviderClient(),

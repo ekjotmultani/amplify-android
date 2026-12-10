@@ -19,14 +19,15 @@ import android.app.Activity
 import com.amplifyframework.annotations.InternalAmplifyApi
 import com.amplifyframework.auth.AuthFactorType // PR 8b: replaced by EngineAuthFactorType
 import com.amplifyframework.auth.cognito.engine.helpers.UserPoolSignInHelper
-import com.amplifyframework.auth.exceptions.SignedOutException // PR 8a: replaced by EngineException.SignedOut
+import com.amplifyframework.auth.cognito.engine.usecases.FetchAuthSessionUseCase
+import com.amplifyframework.auth.cognito.engine.usecases.INVALID_STATE_MESSAGE
+import com.amplifyframework.auth.cognito.engine.usecases.RememberDeviceUseCase
+import com.amplifyframework.auth.cognito.engine.usecases.UpdatePasswordUseCase
 import com.amplifyframework.auth.result.AuthSignInResult // PR 8b: replaced by EngineSignInStep
 import com.amplifyframework.statemachine.StateMachineEvent
-import com.amplifyframework.statemachine.codegen.data.AmplifyCredential
 import com.amplifyframework.statemachine.codegen.data.SignInData
-import com.amplifyframework.statemachine.codegen.errors.SessionError
+import com.amplifyframework.statemachine.codegen.events.AuthEvent
 import com.amplifyframework.statemachine.codegen.events.AuthenticationEvent
-import com.amplifyframework.statemachine.codegen.events.AuthorizationEvent
 import com.amplifyframework.statemachine.codegen.states.AuthenticationState
 import com.amplifyframework.statemachine.codegen.states.AuthorizationState
 import java.lang.ref.WeakReference
@@ -36,14 +37,45 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onSubscription
 
 /**
- * The Cognito auth protocol: which events to send, which states to wait for and what they mean. The Auth plugin's
- * use cases call these functions and convert the results to Amplify types; a standalone client would call them
- * directly.
+ * One Cognito auth session: its environment and state machine, and the engine use cases that run against them.
  *
- * Only signIn and fetchAuthSession are here so far. The other use cases still drive the state machine themselves.
+ * The plugin builds one in configure() and closes it on re-configure. Each use case is its own class, built here;
+ * the plugin wraps the ones whose inputs or results need Amplify types.
+ *
+ * signIn is still a function here until it becomes the engine SignInUseCase.
  */
 @InternalAmplifyApi
-class CognitoAuthEngine(val stateMachine: AuthStateMachine) {
+class CognitoAuthEngine(val environment: AuthEnvironment, val stateMachine: AuthStateMachine) {
+
+    /**
+     * Starts configuring the state machine with the environment's configuration. Configuration finishes
+     * asynchronously; wait for AuthState.Configured or AuthState.Error.
+     */
+    fun configure() {
+        stateMachine.send(AuthEvent(AuthEvent.EventType.ConfigureAuth(environment.configuration)))
+    }
+
+    /**
+     * Stops the state machine and cancels its running actions. The engine cannot be used afterwards.
+     */
+    fun close() {
+        stateMachine.close()
+    }
+
+    fun fetchAuthSession() = FetchAuthSessionUseCase(stateMachine)
+
+    fun updatePassword() = UpdatePasswordUseCase(
+        client = environment.requireIdentityProviderClient(),
+        fetchAuthSession = fetchAuthSession(),
+        stateMachine = stateMachine
+    )
+
+    fun rememberDevice() = RememberDeviceUseCase(
+        client = environment.requireIdentityProviderClient(),
+        fetchAuthSession = fetchAuthSession(),
+        stateMachine = stateMachine,
+        environment = environment
+    )
 
     /**
      * Thrown by [signIn] when the state machine is already in an error state. The plugin converts [error] with the
@@ -68,39 +100,6 @@ class CognitoAuthEngine(val stateMachine: AuthStateMachine) {
 
         val event = AuthenticationEvent(AuthenticationEvent.EventType.SignInRequested(signInData))
         return stateMachine.sendEventAndGetSignInResult(event)
-    }
-
-    /**
-     * Returns the current session, fetching, refreshing or re-federating it as needed.
-     */
-    suspend fun fetchAuthSession(forceRefresh: Boolean): EngineSession {
-        val currentState = stateMachine.getCurrentState()
-
-        return when (val authZState = currentState.authZState) {
-            is AuthorizationState.Configured -> {
-                val event = AuthorizationEvent(AuthorizationEvent.EventType.FetchUnAuthSession)
-                waitForSession(event)
-            }
-            is AuthorizationState.SessionEstablished -> {
-                val credential = authZState.amplifyCredential
-                if (credential.isValid() && !forceRefresh) {
-                    EngineSession(credential)
-                } else {
-                    waitForSession(refreshSessionEvent(credential))
-                }
-            }
-            is AuthorizationState.Error -> {
-                when (val error = authZState.exception) {
-                    is SessionError -> when (val exception = error.exception) {
-                        // A signed-out session has no credentials to refresh; return it directly.
-                        is SignedOutException -> EngineSession(error.amplifyCredential, exception)
-                        else -> waitForSession(refreshSessionEvent(error.amplifyCredential))
-                    }
-                    else -> throw EngineException.InvalidState(INVALID_STATE_MESSAGE)
-                }
-            }
-            else -> throw EngineException.InvalidState(INVALID_STATE_MESSAGE)
-        }
     }
 
     private fun signInData(
@@ -174,52 +173,7 @@ class CognitoAuthEngine(val stateMachine: AuthStateMachine) {
             }
         }.first()
     }
-
-    private fun refreshSessionEvent(credential: AmplifyCredential): AuthorizationEvent =
-        if (credential is AmplifyCredential.IdentityPoolFederated) {
-            AuthorizationEvent(
-                AuthorizationEvent.EventType.StartFederationToIdentityPool(
-                    credential.federatedToken,
-                    credential.identityId,
-                    credential
-                )
-            )
-        } else {
-            AuthorizationEvent(AuthorizationEvent.EventType.RefreshSession(credential))
-        }
-
-    private suspend fun waitForSession(event: AuthorizationEvent): EngineSession = stateMachine.state
-        .onSubscription { stateMachine.send(event) }
-        .drop(1)
-        .mapNotNull { authState ->
-            when (val authZState = authState.authZState) {
-                is AuthorizationState.SessionEstablished -> EngineSession(authZState.amplifyCredential)
-                is AuthorizationState.Error -> when (val error = authZState.exception) {
-                    is SessionError -> EngineSession(error.amplifyCredential, error.exception)
-                    else -> EngineSession(AmplifyCredential.Empty, error, isCredentialError = false)
-                }
-                else -> null
-            }
-        }.first()
-
-    private companion object {
-        // The default message of the InvalidStateException the use cases threw before.
-        const val INVALID_STATE_MESSAGE = "Auth state is an invalid state, cannot process the request."
-    }
 }
-
-/**
- * The result of [CognitoAuthEngine.fetchAuthSession]: a credential, and the error from fetching it if any.
- *
- * @param isCredentialError true when [error] came from fetching or refreshing [credential]. False when authorization
- * itself failed, in which case [credential] is empty.
- */
-@InternalAmplifyApi
-data class EngineSession(
-    val credential: AmplifyCredential,
-    val error: Exception? = null,
-    val isCredentialError: Boolean = error != null
-)
 
 /**
  * Sends [event] and waits for the next sign-in step or for the signed-in state.
